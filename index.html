@@ -153,6 +153,9 @@ details.guide pre{background:var(--card);border:1px solid var(--line);border-rad
 .bkrow button.alt{background:transparent;color:var(--accent)}
 .bkrow button.del{background:transparent;color:var(--bad);border-color:var(--bad)}
 .go:disabled{opacity:.45;cursor:not-allowed}
+.row button:disabled{opacity:.45;cursor:not-allowed}
+.rvn{flex:none;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:700;border:2px solid var(--warn);color:var(--warn);white-space:nowrap}
+.bi.danger .rvn{border-color:var(--bad);color:var(--bad)}
 .modehint{margin:4px 0 14px;font-size:.85rem;color:var(--mute)}
 .modehint.need{color:var(--warn);font-weight:600}
 .side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
@@ -191,6 +194,26 @@ details.cardsbox summary{cursor:pointer;font-weight:600}
   .side.right{display:block;left:calc(50% + 360px)}
   #cardList{display:flex;flex-direction:column}
 }
+@media (max-width:1179.98px){
+  /* điện thoại / máy tính bảng: bộ thẻ nằm ở hàng cuối màn hình, xếp ngang, vuốt ngang để xem hết */
+  #cardsPanel{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;
+    padding:8px max(10px,calc((100% - 720px) / 2 + 10px)) calc(8px + env(safe-area-inset-bottom,0px));
+    border-width:1px 0 0;border-radius:16px 16px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.2)}
+  #cardsPanel h3{display:none}
+  #cardList{display:flex;flex-direction:row;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #cardList::-webkit-scrollbar{display:none}
+  #cardList .tcard{flex:0 0 auto;width:92px;flex-direction:column;justify-content:flex-start;gap:2px;
+    text-align:center;padding:8px 4px 6px;scroll-snap-align:start}
+  #cardList .tcard .ti{font-size:1.5rem;line-height:1.2}
+  #cardList .tcard .tb{flex:none;width:100%}
+  #cardList .tcard .tb b{font-size:.72rem;line-height:1.2;min-height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #cardList .tcard .tn{position:absolute;top:3px;right:6px;font-size:.78rem;color:var(--mute)}
+  .cardsempty{text-align:center}
+  /* chừa chỗ để bộ thẻ cố định ở đáy không che nút "Câu tiếp" */
+  .wrap:has(#cardsPanel:not([hidden])){padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+  .wrap:has(#cardsPanel.empty:not([hidden])){padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+}
 #arList{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:12px 0}
 .tcard{position:relative}
 .tcard .ar{flex:none;width:26px;height:26px;border-radius:50%;background:var(--mark);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.85rem}
@@ -225,6 +248,7 @@ details.cardsbox summary{cursor:pointer;font-weight:600}
   <strong>Chọn số câu muốn làm</strong>
   <div class="counts" id="counts"></div>
   <button class="go" id="go">Bắt đầu làm bài</button>
+  <button class="go alt" id="reviewbtn" type="button">🔁 Ôn lại câu sai</button>
   <button class="go alt" id="browse" type="button">Xem câu hỏi &amp; đáp án</button>
   <button class="go alt" id="recbtn" type="button">🏆 Kỉ lục</button>
   <p class="hint">Câu hỏi được xáo ngẫu nhiên mỗi lần. Phím 1–4 (hoặc A–D) để chọn, Enter để sang câu tiếp.</p>
@@ -340,6 +364,13 @@ D. Real Active Memory</pre>
   <div class="row"><button type="button" id="arReset" class="alt">Đặt lại</button><button type="button" id="arGo">⏭️ Bỏ qua / Bắt đầu ngay</button></div>
 </section>
 
+<section id="review" class="card" hidden>
+  <div class="bhead"><h2>🔁 Ôn lại câu sai</h2><button class="back" id="rvback" type="button">← Về màn chính</button></div>
+  <p class="hint" id="rvsum" style="margin:0"></p>
+  <div class="row"><button type="button" id="rvgo">▶ Ôn ngay</button><button type="button" id="rvgo2" class="alt" hidden>Chỉ câu sai từ 2 lần</button></div>
+  <div id="rvitems" style="margin-top:14px"></div>
+</section>
+
 <section id="list" class="card" hidden>
   <div class="bhead"><h2>Tất cả câu hỏi &amp; đáp án</h2><button class="back" id="back" type="button">← Về màn chính</button></div>
   <div class="bfilter">
@@ -401,7 +432,7 @@ function scoreText(){ return 'Điểm ' + score + (streak > 0 ? ' · 🔥' + str
 function updClock(){ $('clock').textContent = '⏱ ' + fmtClock((tEnd != null ? tEnd : gnow()) - tStart); }
 const $ = id => document.getElementById(id);
 let pick = 20, // pick = % số câu của đề (20 / 50 / 100)
-     list = [], i = 0, right = 0, answered = false, wrong = [], marks = [], round = 1, curMode = 20, order = [], wcount = new Map(), tStart = 0, tEnd = null, qStart = 0, sumThink = 0, ticker = null, score = 0, streak = 0, bestStreak = 0, lateTimer = null;
+     list = [], i = 0, right = 0, answered = false, wrong = [], marks = [], round = 1, curMode = 20, order = [], wcount = new Map(), mastered = new Set(), tStart = 0, tEnd = null, qStart = 0, sumThink = 0, ticker = null, score = 0, streak = 0, bestStreak = 0, lateTimer = null;
 
 function shuffle(a){ a = a.slice(); for (let k = a.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
 const MODE_KEY = 'ontn_mode_v1';
@@ -551,7 +582,7 @@ function tick(){
 }
 function updSide(){
   if (!$('cardsPanel').hidden){
-    const box = $('cardList'); box.innerHTML = '';
+    const box = $('cardList'), keepScroll = box.scrollLeft; box.innerHTML = '';
     CARDS.filter(c => (inv[c.id] || 0) > 0).sort((a, b) => cardRank(a.id) - cardRank(b.id)).forEach(c => {          // thẻ hết thì biến mất khỏi danh sách; thứ tự theo lúc xếp thẻ
       const n = inv[c.id] || 0;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tcard'; b.dataset.id = c.id;
@@ -560,7 +591,9 @@ function updSide(){
       b.onclick = () => useCard(c.id);
       box.appendChild(b);
     });
+    $('cardsPanel').classList.toggle('empty', !box.children.length);
     if (!box.children.length){ const e = document.createElement('div'); e.className = 'cardsempty'; e.textContent = 'Đã dùng hết thẻ'; box.appendChild(e); }
+    box.scrollLeft = keepScroll;
     refreshCards();
   }
   updFx();
@@ -704,7 +737,7 @@ function cardInfo(){
   el.hidden = !c;
   el.textContent = c ? '🎴 Thẻ hỗ trợ (chỉ ở chế độ Thử thách): mỗi lượt nhận ' + c.n + ' thẻ ngẫu nhiên.' : '';
 }
-function show(id){ ['start','quiz','end','list','records','banks','edit','arrange'].forEach(s => $(s).hidden = s !== id); if (id !== 'quiz'){ $('cardsPanel').hidden = true; $('statPanel').hidden = true; } window.scrollTo(0, 0); }
+function show(id){ ['start','quiz','end','list','records','banks','edit','arrange','review'].forEach(s => $(s).hidden = s !== id); if (id === 'start') refreshReviewBtn(); if (id !== 'quiz'){ $('cardsPanel').hidden = true; $('statPanel').hidden = true; } window.scrollTo(0, 0); }
 
 function buildCounts(){
   const opts = [[20,'Đề nhanh'],[50,'Đề vừa'],[100,'Đề chuyên sâu']];
@@ -885,6 +918,9 @@ function next(){
 
 function finish(){
   clearInterval(ticker); if (tEnd == null) tEnd = gnow(); updClock();
+  // câu sai lại thì quay về danh sách cần ôn; ở vòng ôn câu sai, câu nào đúng thì coi như đã nắm
+  wrong.forEach(w => mastered.delete(w.q));
+  if (round > 1){ const ws = new Set(wrong.map(w => w.q)); list.forEach(q => { if (!ws.has(q)) mastered.add(q); }); }
   show('end');
   const nEff = Math.max(1, list.length - skipped);
   const total = tEnd - tStart, avg = sumThink / nEff;
@@ -1008,6 +1044,43 @@ $('rreset').onclick = () => {
     buildRecords();
   }
 };
+// ===== Ôn lại câu sai: gom các câu đã làm sai trong lần mở trang này (mất khi tải lại trang) =====
+const reviewPool = min => DATA.filter(q => (wcount.get(q) || 0) >= (min || 1) && !mastered.has(q));
+function refreshReviewBtn(){
+  const btn = $('reviewbtn'); if (!btn) return;
+  const n = DATA.length ? reviewPool().length : 0;
+  btn.textContent = '🔁 Ôn lại câu sai' + (n ? ' (' + n + ')' : ''); btn.disabled = n === 0;
+}
+function buildReview(){
+  const pool = reviewPool().sort((a, b) => (wcount.get(b) || 0) - (wcount.get(a) || 0));
+  const heavy = reviewPool(2).length, done = [...mastered].filter(q => wcount.get(q)).length;
+  $('rvsum').textContent = pool.length
+    ? pool.length + ' câu đang cần ôn' + (done ? ', ' + done + ' câu đã ôn đúng' : '') + '. Câu sai nhiều lần nằm trên cùng. Ôn đúng một câu thì nó rời khỏi danh sách này.'
+    : 'Không còn câu nào cần ôn 🎉' + (done ? ' (đã ôn đúng ' + done + ' câu)' : '');
+  $('rvgo').textContent = '▶ Ôn ngay (' + pool.length + ' câu)'; $('rvgo').disabled = !pool.length;
+  $('rvgo2').hidden = !(heavy > 0 && heavy < pool.length); $('rvgo2').textContent = 'Chỉ câu sai từ 2 lần (' + heavy + ')';
+  const box = $('rvitems'); box.innerHTML = '';
+  pool.forEach(d => {
+    const wn = wcount.get(d) || 0, wrap = document.createElement('div'); wrap.className = 'bi' + (wn >= 2 ? ' danger' : ' warn');
+    const head = document.createElement('div'); head.className = 'bq';
+    const b = document.createElement('b'); b.textContent = d.q;
+    const badge = document.createElement('span'); badge.className = 'rvn'; badge.textContent = 'sai ' + wn + ' lần';
+    head.append(b, badge);
+    const ol = document.createElement('ol');
+    d.o.forEach((t, k) => {
+      const li = document.createElement('li'); if (k === d.a) li.className = 'ok';
+      const l = document.createElement('i'); l.textContent = L[k] + '.';
+      const sp = document.createElement('span'); sp.textContent = t + (k === d.a ? '  ✓' : '');
+      li.append(l, sp); ol.appendChild(li);
+    });
+    wrap.append(head, ol); box.appendChild(wrap);
+  });
+}
+function startReview(min){ const items = reviewPool(min); if (!items.length) return; start(shuffle(items), 2); }
+$('reviewbtn').onclick = () => { buildReview(); show('review'); };
+$('rvback').onclick = () => show('start');
+$('rvgo').onclick = () => startReview(1);
+$('rvgo2').onclick = () => startReview(2);
 $('browse').onclick = () => { bTag = 'Tất cả'; $('search').value = ''; buildList(); show('list'); };
 $('back').onclick = () => show('start');
 $('search').oninput = buildList;
@@ -1281,7 +1354,7 @@ function applyBank(b){
   BANK = b;
   $('hasbank').hidden = !b; $('nobank').hidden = !!b;
   if (!b){
-    DATA = []; SIG = ''; RKEY = ''; SKEY = ''; IDX = new Map(); starred = new Set(); wcount = new Map();
+    DATA = []; SIG = ''; RKEY = ''; SKEY = ''; IDX = new Map(); starred = new Set(); wcount = new Map(); mastered = new Set();
     $('ttl').textContent = 'Ôn trắc nghiệm'; $('sub').textContent = 'Chưa có bộ đề nào';
     document.title = 'Ôn trắc nghiệm';
     try { localStorage.removeItem(ACTIVE_KEY); } catch (e) {}
@@ -1292,11 +1365,11 @@ function applyBank(b){
   SKEY = 'datcube_stars_' + b.id + '_' + SIG;
   IDX = new Map(DATA.map((d, k) => [d, k]));
   starred = new Set(); try { starred = new Set(JSON.parse(localStorage.getItem(SKEY)) || []); } catch (e) {}
-  wcount = new Map(); bTag = 'Tất cả'; $('search').value = '';
+  wcount = new Map(); mastered = new Set(); bTag = 'Tất cả'; $('search').value = '';
   $('ttl').textContent = 'Ôn trắc nghiệm ' + b.name;
   $('sub').textContent = DATA.length + ' câu hỏi';
   document.title = 'Ôn trắc nghiệm ' + b.name;
-  $('bkname').textContent = b.name; $('bkn').textContent = '· ' + DATA.length + ' câu';
+  $('bkname').textContent = b.name; $('bkn').textContent = '· ' + DATA.length + ' câu'; refreshReviewBtn();
   $('bkshuf').hidden = b.shuffle !== false;
   try { localStorage.setItem(ACTIVE_KEY, b.id); } catch (e) {}
   buildCounts(); cardInfo();
