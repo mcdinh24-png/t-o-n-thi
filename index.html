@@ -230,6 +230,86 @@ details.cardsbox summary{cursor:pointer;font-weight:600}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){.opt{transition:background .15s,border-color .15s}}
 #edSave{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+
+/* ===== Âm thanh ===== */
+.sfx{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.sfx-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.05rem;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.sfx-btn:hover{border-color:var(--accent)}
+.sfx-pop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.sfx-pop[hidden]{display:none}
+.sfx-pop input[type=range]{width:120px;accent-color:var(--accent)}
+.sfx-pop output{min-width:2.6em;text-align:right;font-size:.85rem;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.sfx-mute{width:34px;height:34px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0;font-size:1rem;line-height:1}
+.sfx-mute[aria-pressed="true"]{border-color:var(--bad);background:var(--badBg)}
+
+/* ===== Hiệu ứng nút & chuyển màn (không đụng nút Bắt đầu, ô chọn chế độ/số câu, đáp án) ===== */
+:where(.go:not([id="go"]),.back,.row button,.tags button,.mk){position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.2,.8,.3,1.25),box-shadow .2s ease,background-color .2s ease,color .2s ease,border-color .2s ease}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.3;pointer-events:none;transform:scale(0);animation:rip .55s ease-out forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sheen{from{transform:translateX(-130%) skewX(-20deg)}to{transform:translateX(330%) skewX(-20deg)}}
+.go:not([id="go"]):not(.alt)::after,.row button:not(.alt)::after{content:"";position:absolute;top:0;left:0;width:35%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-130%) skewX(-20deg);pointer-events:none}
+@media (hover:hover){
+  .go.alt:hover,.back:hover,.row button.alt:hover{background:var(--accent);color:var(--accentInk);border-color:var(--accent);box-shadow:0 8px 18px rgba(29,95,209,.28)}
+  .go:not([id="go"]):not(.alt):hover,.row button:not(.alt):hover{box-shadow:0 8px 20px rgba(29,95,209,.38);filter:brightness(1.07)}
+  .tags button:hover:not([aria-pressed="true"]),.mk:hover{border-color:var(--accent);background:var(--hover);box-shadow:0 4px 10px rgba(0,0,0,.12)}
+}
+.tags button[aria-pressed="true"]{box-shadow:0 3px 10px rgba(29,95,209,.25)}
+@media (prefers-reduced-motion:no-preference){
+  @media (hover:hover){
+    .go:not([id="go"]):hover,.back:hover,.row button:hover,.tags button:hover,.mk:hover{transform:translateY(-2px)}
+    .go:not([id="go"]):not(.alt):hover::after,.row button:not(.alt):hover::after{animation:sheen .75s ease}
+  }
+  .go:not([id="go"]):active,.back:active,.row button:active,.tags button:active,.mk:active{transform:translateY(0) scale(.95);box-shadow:none;transition-duration:.07s}
+  .tags button[aria-pressed="true"]{transform:scale(1.05)}
+  :is(#start,#banks,#edit,#list,#records,#review,#arrange,#end){animation:rise .4s cubic-bezier(.2,.8,.3,1) backwards}
+  #hasbank .go.alt,#nobank .go{animation:rise .5s cubic-bezier(.2,.8,.3,1) backwards}
+  #bkbtn{animation-delay:.05s!important}#reviewbtn{animation-delay:.16s!important}#browse{animation-delay:.22s!important}#recbtn{animation-delay:.28s!important}
+  .bi,.rcard,.ri{animation:rise .35s ease backwards}
+}
+
+/* ===== Thanh cuộn gọn đẹp ===== */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 55%,var(--line)) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent;margin:4px}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:99px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:var(--accent);background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+textarea{resize:vertical;scrollbar-gutter:stable}
+textarea::-webkit-resizer{background:linear-gradient(135deg,transparent 55%,var(--mute) 55%,var(--mute) 63%,transparent 63%,transparent 76%,var(--mute) 76%,var(--mute) 84%,transparent 84%)}
+/* viền nút âm lượng rõ hơn */
+.sfx-btn{border:2px solid var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.sfx-btn:hover,.sfx-btn[aria-expanded="true"]{background:var(--hover)}
+.sfx-pop{border:2px solid var(--accent)}
+.sfx-mute{border-color:var(--mute)}
+
+/* ===== Thẻ hỗ trợ trong màn soạn đề: dạng ô nhỏ như lúc làm bài, kéo ngang cho gọn ===== */
+#edCards{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:6px 2px 12px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+#edCards .crow{flex:0 0 140px;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);scroll-snap-align:start;transition:border-color .2s,background-color .2s,box-shadow .2s}
+#edCards .crow .ti{font-size:1.6rem;line-height:1.1}
+#edCards .crow .tb{flex:none;width:100%}
+#edCards .crow .tb b{display:block;font-size:.86rem;line-height:1.25}
+#edCards .crow .tb small{font-size:.74rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#edCards .crow .chk{margin-top:auto;padding-top:6px;font-size:.85rem}
+#edCards .crow.on{border-color:var(--accent);background:var(--hover);box-shadow:0 3px 10px rgba(29,95,209,.18)}
+#edCards .crow:not(.on){opacity:.75}
+
+/* ===== Nút "Bắt đầu làm bài" + chuyển cảnh vào bài ===== */
+#go{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 62%,#8fb6ff));box-shadow:0 5px 16px rgba(29,95,209,.38);letter-spacing:.01em;transition:transform .2s cubic-bezier(.2,.8,.3,1.25),box-shadow .2s ease,filter .2s ease}
+#go::after{content:"";position:absolute;top:0;left:0;width:35%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-130%) skewX(-20deg);pointer-events:none}
+@keyframes goGlow{0%,100%{box-shadow:0 5px 16px rgba(29,95,209,.38)}50%{box-shadow:0 8px 28px rgba(29,95,209,.68)}}
+@keyframes sheenLoop{0%{transform:translateX(-130%) skewX(-20deg)}22%,100%{transform:translateX(330%) skewX(-20deg)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes zoomIn{from{opacity:0;transform:scale(.94) translateY(18px)}to{opacity:1;transform:none}}
+@media (hover:hover){#go:hover{filter:brightness(1.08);box-shadow:0 10px 30px rgba(29,95,209,.6)}}
+@media (prefers-reduced-motion:no-preference){
+  #go{animation:goGlow 2.6s ease-in-out infinite}
+  #go::after{animation:sheenLoop 4.5s ease 1s infinite}
+  @media (hover:hover){#go:hover{transform:translateY(-3px) scale(1.015);animation:none}#go:hover::after{animation:sheen .75s ease}}
+  #go:active{transform:translateY(0) scale(.96);box-shadow:0 2px 8px rgba(29,95,209,.4);animation:none;transition-duration:.07s}
+  #quiz{animation:zoomIn .5s cubic-bezier(.2,.9,.3,1.1) backwards}
+  #cardsPanel,#statPanel{animation:fadeIn .6s ease .25s backwards}
+}
 </style>
 </head>
 <body>
@@ -275,7 +355,7 @@ details.cardsbox summary{cursor:pointer;font-weight:600}
   <label class="chk" style="margin-bottom:14px"><input type="checkbox" id="edShuf" checked><span><b>Đảo vị trí đáp án</b> mỗi lần làm bài (bỏ chọn nếu muốn giữ đúng thứ tự A–D như đã nhập)</span></label>
   <details class="cardsbox" id="edCardsBox">
     <summary id="edCardSum">🎴 Thẻ hỗ trợ</summary>
-    <div class="ehint" style="margin:8px 0 6px">Mỗi lượt Thử thách, người làm nhận số thẻ bên dưới, rút <b>ngẫu nhiên</b> từ các loại thẻ được bật (có thể trùng nhau). Chế độ "Làm bình thường" không dùng thẻ.</div>
+    <div class="ehint" style="margin:8px 0 6px">Mỗi lượt Thử thách, người làm nhận số thẻ bên dưới, rút <b>ngẫu nhiên</b> từ các loại thẻ được bật (có thể trùng nhau). Chế độ "Làm bình thường" không dùng thẻ. <b>Kéo ngang</b> để xem hết các thẻ.</div>
     <div class="crow"><span class="tb"><b>Số thẻ mỗi lượt</b><small>0 = không dùng thẻ cho bộ đề này</small></span><div class="step" id="edCardN"></div></div>
     <div id="edCards"></div>
   </details>
@@ -409,6 +489,14 @@ D. Real Active Memory</pre>
 </section>
 </div>
 
+<div class="sfx" id="sfx">
+  <button type="button" class="sfx-btn" id="sfxBtn" aria-label="Âm thanh" aria-expanded="false" title="Âm thanh">🔊</button>
+  <div class="sfx-pop" id="sfxPop" hidden>
+    <button type="button" class="sfx-mute" id="sfxMute" aria-pressed="false" aria-label="Tắt tiếng" title="Bật / tắt tiếng">🔇</button>
+    <input type="range" id="sfxVol" min="0" max="100" step="5" value="60" aria-label="Âm lượng">
+    <output id="sfxOut" for="sfxVol">60%</output>
+  </div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -1440,11 +1528,11 @@ function renderEdCards(){
   nb.append(mk('−', -1, 'Giảm số thẻ'), num, mk('+', 1, 'Tăng số thẻ'));
   const box = $('edCards'); box.innerHTML = '';
   CARDS.forEach(c => {
-    const row = document.createElement('div'); row.className = 'crow';
+    const row = document.createElement('div'); row.className = 'crow' + (edCards.types.includes(c.id) ? ' on' : ''); row.title = c.desc;
     row.innerHTML = '<span class="ti">' + c.icon + '</span><span class="tb"><b>' + c.name + '</b><small>' + c.desc + '</small></span>';
     const lab = document.createElement('label'); lab.className = 'chk';
     const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = edCards.types.includes(c.id);
-    cb.onchange = () => { edCards.types = edCards.types.filter(x => x !== c.id); if (cb.checked) edCards.types.push(c.id); updEdCardSum(); };
+    cb.onchange = () => { edCards.types = edCards.types.filter(x => x !== c.id); if (cb.checked) edCards.types.push(c.id); row.classList.toggle('on', cb.checked); updEdCardSum(); };
     const sp = document.createElement('span'); sp.textContent = 'Dùng';
     lab.append(cb, sp); row.appendChild(lab); box.appendChild(row);
   });
@@ -1564,6 +1652,91 @@ buildModes();
     XLSX.utils.book_append_sheet(wb, ws, 'De');
     XLSX.writeFile(wb, 'mau-bo-de.xlsx');
   });
+})();
+
+/* ===== Âm thanh (tạo bằng Web Audio, không cần file ngoài) ===== */
+(function(){
+  const KEY = 'ontn_sfx';
+  let vol = 0.6, muted = false, ctx = null, master = null;
+  try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o){ if (typeof o.v === 'number') vol = Math.max(0, Math.min(1, o.v)); muted = !!o.m; } } catch (e) {}
+  const btn = $('sfxBtn'), pop = $('sfxPop'), rng = $('sfxVol'), out = $('sfxOut'), mt = $('sfxMute');
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify({ v: vol, m: muted })); } catch (e) {} }
+  function level(){ return muted ? 0 : vol * vol; }
+  function paint(){
+    const off = muted || vol === 0;
+    btn.textContent = off ? '🔇' : vol < 0.4 ? '🔈' : vol < 0.75 ? '🔉' : '🔊';
+    rng.value = Math.round(vol * 100); out.textContent = Math.round(vol * 100) + '%';
+    mt.setAttribute('aria-pressed', off ? 'true' : 'false');
+    mt.setAttribute('aria-label', off ? 'Bật tiếng' : 'Tắt tiếng');
+    if (master) master.gain.value = level();
+  }
+  function ac(){
+    if (!ctx){
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      ctx = new C(); master = ctx.createGain(); master.gain.value = level(); master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(f, t0, d, type, g, f2){
+    const c = ac(); if (!c || level() === 0) return;
+    const o = c.createOscillator(), e = c.createGain(), t = c.currentTime + t0;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    e.gain.setValueAtTime(0.0001, t);
+    e.gain.exponentialRampToValueAtTime(g || 0.25, t + 0.012);
+    e.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(e); e.connect(master); o.start(t); o.stop(t + d + 0.03);
+  }
+  const SFX = {
+    ok(){ tone(659, 0, .16, 'sine', .28); tone(880, .09, .26, 'sine', .28); },
+    bonus(){ [523, 659, 784, 1047, 1319].forEach((f, n) => tone(f, n * .07, .24, 'triangle', .26)); },
+    bad(){ tone(220, 0, .3, 'sawtooth', .16, 120); tone(165, 0, .3, 'square', .1, 90); },
+    card(){ tone(420, 0, .2, 'sine', .24, 980); tone(1250, .14, .18, 'triangle', .14); },
+    tick(){ tone(520, 0, .05, 'sine', .12); },
+    start(){ tone(300, 0, .38, 'sine', .12, 1200); tone(392, 0, .14, 'triangle', .2); tone(523, .09, .14, 'triangle', .2); tone(784, .18, .34, 'triangle', .22); },
+    pop(){ tone(640, 0, .09, 'sine', .15, 960); tone(1280, .04, .06, 'triangle', .06); },
+    win(){ [523, 659, 784, 1047].forEach((f, n) => tone(f, n * .12, .3, 'triangle', .27)); tone(1047, .5, .6, 'sine', .22); tone(1319, .5, .6, 'sine', .16); },
+    lose(){ [392, 349, 294].forEach((f, n) => tone(f, n * .2, .34, 'triangle', .24)); }
+  };
+  window.playSfx = n => { try { if (SFX[n]) SFX[n](); } catch (e) {} };
+
+  /* nút + bảng chỉnh âm lượng */
+  function toggle(open){ pop.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  btn.onclick = e => { e.stopPropagation(); toggle(pop.hidden); ac(); };
+  document.addEventListener('click', e => { if (!pop.hidden && !$('sfx').contains(e.target)) toggle(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden){ toggle(false); btn.focus(); } });
+  rng.oninput = () => { vol = rng.value / 100; if (vol > 0) muted = false; paint(); save(); };
+  rng.onchange = () => { ac(); SFX.ok(); };
+  mt.onclick = () => { muted = !(muted || vol === 0); if (!muted && vol === 0) vol = 0.6; paint(); save(); ac(); if (!muted) SFX.ok(); };
+  paint();
+
+  /* gắn âm thanh vào các sự kiện của app (không sửa code chính) */
+  new MutationObserver(() => {
+    const m = $('msg'); if (!m || !m.textContent || $('next').hidden) return;
+    if (m.classList.contains('ok')) playSfx(/thưởng/.test(m.textContent) ? 'bonus' : 'ok');
+    else if (m.classList.contains('bad')) playSfx('bad');
+  }).observe($('msg'), { childList: true });
+  new MutationObserver(() => {
+    if ($('end').hidden) return;
+    let good = true; try { good = list.length ? right / list.length >= 0.5 : true; } catch (e) {}
+    playSfx(good ? 'win' : 'lose');
+  }).observe($('end'), { attributes: true, attributeFilter: ['hidden'] });
+  const _use = useCard;
+  useCard = function(id){ const b = inv[id]; _use(id); if (inv[id] < b) playSfx('card'); };
+  const FXSEL = '.go:not([id="go"]),.back,.row button,.tags button,.mk,#go';
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest(FXSEL); if (!b || b.disabled || calm) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+    const x = document.createElement('span'); x.className = 'rip';
+    x.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+    b.appendChild(x); x.addEventListener('animationend', () => x.remove());
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest(FXSEL); if (b && !b.disabled) playSfx(b.id === 'go' ? 'start' : 'pop');
+  });
+  $('next').addEventListener('click', () => playSfx('tick'));
 })();
 </script>
 </body>
