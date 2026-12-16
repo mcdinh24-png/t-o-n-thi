@@ -122,6 +122,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:.93rem;cursor:pointer}
 .chk input{margin-top:3px;width:18px;height:18px;flex:none}
 .ecard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);margin-bottom:12px}
+#edList{max-height:min(62vh,560px);overflow-y:auto;padding:10px 10px 0;margin-bottom:14px;border:1px solid var(--line);border-radius:14px;-webkit-overflow-scrolling:touch}
+#edList:empty{display:none}
 .ecard.flag{border:2px solid var(--warn);background:var(--warnBg)}
 .ehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .ehead .chk{font-size:.85rem;color:var(--mute)}
@@ -157,6 +159,8 @@ details.guide pre{background:var(--card);border:1px solid var(--line);border-rad
 .rvn{flex:none;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:700;border:2px solid var(--warn);color:var(--warn);white-space:nowrap}
 .bi.danger .rvn{border-color:var(--bad);color:var(--bad)}
 .modehint{margin:4px 0 14px;font-size:.85rem;color:var(--mute)}
+.modehint:empty{display:none}
+#modes{margin-bottom:16px}
 .modehint.need{color:var(--warn);font-weight:600}
 .side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
 .side h3{margin:0 0 8px;font-size:.98rem}
@@ -420,7 +424,7 @@ const cnt = p => {
   return Math.max(5, Math.min(c, DATA.length));
 };
 let DATA = [], BANK = null, SIG = '', RKEY = '', SKEY = '', IDX = new Map();
-const STAR_TAG = '★ Đã đánh dấu';
+const STAR_TAG = '★ Đã đánh dấu', WRONG_TAG = '❌ Câu sai';
 let starred = new Set();
 function saveStars(){ try { localStorage.setItem(SKEY, JSON.stringify([...starred])); } catch (e) {} }
 function loadRec(){ try { return JSON.parse(localStorage.getItem(RKEY)) || {}; } catch (e) { return {}; } }
@@ -454,7 +458,7 @@ function buildModes(){
   $('go').disabled = !MODE; cardInfo();
   const h = $('modehint');
   h.className = 'modehint' + (MODE ? '' : ' need');
-  h.textContent = MODE ? 'Đã ghi nhớ lựa chọn này cho lần sau, bạn có thể đổi bất cứ lúc nào.' : 'Hãy chọn một chế độ để bắt đầu làm bài.';
+  h.textContent = MODE ? '' : 'Hãy chọn một chế độ để bắt đầu làm bài.';
 }
 const CARDS = [
   { id: 'fifty',   icon: '✂️', name: '50:50',                desc: 'Loại bỏ 2 đáp án sai của câu hiện tại' },
@@ -733,9 +737,7 @@ function chooseRevive(k){
 }
 function cardInfo(){
   const el = $('cardinfo'); if (!el) return;
-  const c = cardsOn(BANK);
-  el.hidden = !c;
-  el.textContent = c ? '🎴 Thẻ hỗ trợ (chỉ ở chế độ Thử thách): mỗi lượt nhận ' + c.n + ' thẻ ngẫu nhiên.' : '';
+  el.hidden = true; el.textContent = '';   // không hiện dòng giới thiệu thẻ ở màn chính nữa
 }
 function show(id){ ['start','quiz','end','list','records','banks','edit','arrange','review'].forEach(s => $(s).hidden = s !== id); if (id === 'start') refreshReviewBtn(); if (id !== 'quiz'){ $('cardsPanel').hidden = true; $('statPanel').hidden = true; } window.scrollTo(0, 0); }
 
@@ -979,17 +981,20 @@ function finish(){
 
 let bTag = 'Tất cả';
 function buildList(){
-  const tags = ['Tất cả', STAR_TAG];
+  const tags = ['Tất cả', STAR_TAG, WRONG_TAG];
+  const nWrong = DATA.filter(q => (wcount.get(q) || 0) > 0).length;
   const tb = $('tags'); tb.innerHTML = '';
   tags.forEach(t => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = t === STAR_TAG ? t + ' (' + starred.size + ')' : t;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t === STAR_TAG ? t + ' (' + starred.size + ')' : t === WRONG_TAG ? t + ' (' + nWrong + ')' : t;
     b.setAttribute('aria-pressed', t === bTag);
     b.onclick = () => { bTag = t; buildList(); };
     tb.appendChild(b);
   });
   const kw = $('search').value.trim().toLowerCase();
-  const items = DATA.filter(d => (bTag === 'Tất cả' || starred.has(IDX.get(d))) &&
-    (!kw || d.q.toLowerCase().includes(kw) || d.o.some(o => o.toLowerCase().includes(kw))));
+  const inTag = d => bTag === 'Tất cả' || (bTag === STAR_TAG ? starred.has(IDX.get(d)) : bTag === WRONG_TAG ? (wcount.get(d) || 0) > 0 : true);
+  const items = DATA.filter(d => inTag(d) &&
+    (!kw || d.q.toLowerCase().includes(kw) || d.o.some(o => o.toLowerCase().includes(kw))))
+    .sort((a, b) => (starred.has(IDX.get(b)) - starred.has(IDX.get(a))) || (bTag === WRONG_TAG ? (wcount.get(b) || 0) - (wcount.get(a) || 0) : 0));   // đánh dấu lên đầu; ở mục câu sai thì câu sai nhiều nằm trên   // câu đã đánh dấu nằm trên cùng, các câu còn lại giữ nguyên thứ tự
   $('bcount').textContent = items.length + ' / ' + DATA.length + ' câu';
   const box = $('bitems'); box.innerHTML = '';
   items.forEach(d => {
@@ -1084,7 +1089,12 @@ $('rvgo2').onclick = () => startReview(2);
 $('browse').onclick = () => { bTag = 'Tất cả'; $('search').value = ''; buildList(); show('list'); };
 $('back').onclick = () => show('start');
 $('search').oninput = buildList;
-$('go').onclick = () => { if (!MODE){ buildModes(); return; } curMode = pick; start(shuffle(DATA).slice(0, cnt(pick))); };
+// Bốc đề: câu đã đánh dấu chắc chắn có mặt (nếu nhiều hơn số câu của đề thì lấy ngẫu nhiên trong số đó), phần còn lại bốc ngẫu nhiên, rồi đảo thứ tự cả đề
+function pickQuestions(n){
+  const marked = DATA.filter(q => starred.has(IDX.get(q))), rest = DATA.filter(q => !starred.has(IDX.get(q)));
+  return shuffle(shuffle(marked).slice(0, n).concat(shuffle(rest).slice(0, Math.max(0, n - marked.length))));
+}
+$('go').onclick = () => { if (!MODE){ buildModes(); return; } curMode = pick; start(pickQuestions(cnt(pick))); };
 $('next').onclick = next;
 $('arGo').onclick = beginQuiz;
 $('arReset').onclick = () => { cardOrder = []; buildArrange(); };
@@ -1475,7 +1485,7 @@ function renderEd(){
 }
 $('edAdd').onclick = () => {
   const c = blankQ(); edQs.push(c); renderEd();
-  const el = $('ec' + c.k); el.scrollIntoView({ block: 'center' }); el.querySelector('textarea').focus();
+  setMsg('Đã thêm câu ' + edQs.length + ' ở cuối danh sách. Kéo xuống để điền.', 'ok');   // không tự cuộn: để người dùng tự lướt xuống
 };
 $('edFile').onchange = async e => {
   const file = e.target.files[0]; e.target.value = '';
