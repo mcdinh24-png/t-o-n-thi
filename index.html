@@ -439,16 +439,23 @@ html:root[data-mtheme="dark"]{color-scheme:dark;--bg:#000;--card:#121212;--ink:#
 @keyframes sacBack{from{filter:brightness(1.8) sepia(.6)}to{filter:none}}
 .bkrow{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
 .bkrow>.go{flex:1 1 180px;width:auto;margin:0;padding:12px;border-radius:10px;font-size:1rem;text-align:center;cursor:pointer}
-#musPanel{margin:-6px 0 16px;padding:14px;border:1px solid var(--line);border-radius:10px}
-#musPanel::before{content:"AUDIO · PLAYER";display:block;margin-bottom:12px;font:700 .68rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--mute)}
-#musPanel[hidden]{display:none}
+:is(#musPanel,#bgPanel){margin:-6px 0 16px;padding:14px;border:1px solid var(--line);border-radius:10px}
+:is(#musPanel,#bgPanel)::before{content:"AUDIO · PLAYER";display:block;margin-bottom:12px;font:700 .68rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--mute)}
+:is(#musPanel,#bgPanel)[hidden]{display:none}
 #musBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
-#musPanel button{width:auto;min-height:36px;margin:0;padding:7px 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--accent);border-radius:6px;background:transparent;color:var(--accent);font:700 .76rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;transition:background .15s,color .15s,box-shadow .15s}
-#musPanel button svg{width:13px;height:13px;flex:none}
-#musPanel button:disabled{opacity:.4;cursor:default}
-#musPanel #musPlay{background:var(--accent);color:var(--accentInk);box-shadow:0 0 10px var(--accent);min-width:104px}
-@media (hover:hover){#musPanel button:not(:disabled):hover{background:var(--accent);color:var(--accentInk);box-shadow:0 0 12px var(--accent)}}
-#musPanel button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:is(#musPanel,#bgPanel) button{width:auto;min-height:36px;margin:0;padding:7px 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--accent);border-radius:6px;background:transparent;color:var(--accent);font:700 .76rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;transition:background .15s,color .15s,box-shadow .15s}
+:is(#musPanel,#bgPanel) button svg{width:13px;height:13px;flex:none}
+:is(#musPanel,#bgPanel) button:disabled{opacity:.4;cursor:default}
+:is(#musPanel,#bgPanel) #musPlay{background:var(--accent);color:var(--accentInk);box-shadow:0 0 10px var(--accent);min-width:104px}
+@media (hover:hover){:is(#musPanel,#bgPanel) button:not(:disabled):hover{background:var(--accent);color:var(--accentInk);box-shadow:0 0 12px var(--accent)}}
+:is(#musPanel,#bgPanel) button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#bgPanel::before{content:"IMAGE · BACKGROUND"}
+#bgPanel [hidden]{display:none!important}
+#bgBar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#bgBlurRow{display:flex;align-items:center;gap:10px;font:700 .72rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mute)}
+#bgBlur{flex:1;min-width:0;accent-color:var(--accent)}
+.bkrow>#bgPick,.bkrow>#musOpen{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px}
+.bkrow>#bkbtn{flex:1 0 100%}
 .musl{margin-left:auto;font:700 .72rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;color:var(--mute)}
 #musVolV{min-width:38px;text-align:right;font:600 .76rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--accent);font-variant-numeric:tabular-nums}
 #musVol{-webkit-appearance:none;appearance:none;width:130px;height:26px;margin:0;background:transparent;cursor:pointer;--v:80%}
@@ -572,11 +579,17 @@ body.slow2on h1,body.slow2on p.sub{color:#e6f1ff;text-shadow:0 0 10px rgba(0,0,0
   <div id="hasbank">
   <div class="curbank"><span>Bộ đề đang dùng:</span> <b id="bkname"></b> <small id="bkn"></small></div>
   <div class="bkrow">
-    <button class="go alt" type="button" id="bgPick">🖼️ Hình nền</button>
-    <button class="go alt" type="button" id="bgClear" hidden>✕ Bỏ hình nền</button>
+    <button class="go alt" type="button" id="bgPick" aria-expanded="false" aria-controls="bgPanel">🖼️ Hình nền</button>
     <button class="go alt" type="button" id="musOpen" aria-expanded="false" aria-controls="musPanel">🎵 Thêm âm thanh</button>
     <button class="go alt" id="bkbtn" type="button">📚 Bộ đề (thêm / đổi)</button>
     <input type="file" id="bgFile" accept="image/*" hidden>
+  </div>
+  <div id="bgPanel" hidden>
+    <div id="bgBar">
+      <button type="button" id="bgAdd">+ Thêm ảnh</button>
+      <button type="button" id="bgClear" hidden>✕ Xóa hình nền</button>
+    </div>
+    <div id="bgBlurRow"><span>LÀM MỜ</span><input type="range" id="bgBlur" min="0" max="30" value="0" aria-label="Làm mờ hình nền"><span id="bgBlurV">0</span></div>
   </div>
   <div id="musPanel" hidden>
     <div id="musBar">
@@ -4003,7 +4016,7 @@ lbShow();
     if (!blob){ if (el) el.remove(); document.body.classList.remove('hasbg'); clr.hidden = true; return; }
     if (!el){ el = document.createElement('div'); el.id = 'appBg'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
     url = URL.createObjectURL(blob); el.style.backgroundImage = 'url("' + url + '")';
-    document.body.classList.add('hasbg'); clr.hidden = false;
+    document.body.classList.add('hasbg'); clr.hidden = false; setBlur(getBlur());
   }
   /* thu nhỏ ảnh (tối đa 1600px) cho nhẹ máy */
   function shrink(f){
@@ -4016,7 +4029,15 @@ lbShow();
       im.src = u;
     });
   }
-  pick.onclick = () => file.click();
+  const panel = $('bgPanel'), blur = $('bgBlur');
+  const setBlur = v => { blur.value = v; $('bgBlurV').textContent = v; const el = $('appBg'); if (el){ el.style.filter = v > 0 ? 'blur(' + v + 'px)' : ''; el.style.inset = (-2 * v) + 'px'; } };
+  const getBlur = () => { try { return +localStorage.getItem('ontn_bgblur') || 0; } catch (e) { return 0; } };
+  blur.oninput = () => { setBlur(+blur.value); try { localStorage.setItem('ontn_bgblur', blur.value); } catch (e) {} };
+  setBlur(getBlur());
+  const show = on => { panel.hidden = !on; pick.setAttribute('aria-expanded', on); };
+  pick.onclick = () => { show(panel.hidden); if (!panel.hidden){ $('musPanel').hidden = true; $('musOpen').setAttribute('aria-expanded', false); } };
+  $('musOpen').addEventListener('click', () => show(false));
+  $('bgAdd').onclick = () => file.click();
   file.onchange = async () => {
     const f = file.files && file.files[0]; file.value = '';
     if (!f) return;
