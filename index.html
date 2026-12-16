@@ -49,6 +49,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .foot{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
 .msg{font-weight:600}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
 .next{padding:11px 22px;border:0;border-radius:10px;background:var(--accent);color:var(--accentInk);font-weight:700}
+.giveup{padding:11px 16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font-weight:700}
+.foot .next{margin-left:auto}
 .big{font-size:3.4rem;font-weight:700;line-height:1.1;margin:4px 0}
 .big span{color:var(--mute);font-weight:500}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
@@ -161,7 +163,8 @@ details.guide pre{background:var(--card);border:1px solid var(--line);border-rad
 .bi.danger .rvn{border-color:var(--bad);color:var(--bad)}
 .modehint{margin:4px 0 14px;font-size:.85rem;color:var(--mute)}
 .modehint:empty{display:none}
-#modes{margin-bottom:16px}
+#modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+#modes .cnt{padding:8px 18px;font-size:.9rem;border-radius:10px}
 .modehint.need{color:var(--warn);font-weight:600}
 .side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
 .side h3{margin:0 0 8px;font-size:.98rem}
@@ -347,9 +350,10 @@ textarea::-webkit-resizer{background:linear-gradient(135deg,transparent 55%,var(
 /* ===== Làm chậm thời gian: vài dải xanh lá riêng biệt trôi xuống chậm ===== */
 #slowFx{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1s ease}
 #slowFx.on{opacity:1}
-#slowFx i{position:absolute;top:0;height:150vh;filter:blur(1.5px);transform:translateY(-100%);animation:slowDrift linear infinite;
-  background:linear-gradient(to bottom,transparent 0%,rgba(50,215,120,.40) 30%,rgba(110,255,165,.34) 62%,transparent 100%);
+#slowFx i{position:absolute;top:0;height:150vh;filter:blur(16px);transform:translateY(-100%);animation:slowDrift linear infinite,slowHaze 4s ease-in-out infinite alternate;
+  background:linear-gradient(to bottom,transparent 0%,rgba(50,215,120,.48) 30%,rgba(150,255,195,.38) 62%,transparent 100%);
   -webkit-mask-image:linear-gradient(to right,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(to right,transparent,#000 28%,#000 72%,transparent)}
+@keyframes slowHaze{from{opacity:.45;scale:.75 1;translate:-3vw 0}to{opacity:1;scale:1.25 1;translate:3vw 0}}
 @keyframes slowDrift{from{transform:translateY(-100%)}to{transform:translateY(100vh)}}
 @media (prefers-reduced-motion:reduce){#slowFx i{animation:none;transform:translateY(-30%)}}
 
@@ -389,6 +393,113 @@ html.zw-clip{overflow-x:hidden}
 .kc-ghost svg{display:block;width:100%;height:100%;overflow:visible}
 .kc-gl{position:fixed;inset:0;z-index:93;pointer-events:none;overflow:hidden}
 .kc-gl i{position:absolute;left:0;width:100%;display:none}
+.lib{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.lib input,.lib select{flex:1 1 180px;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+/* sáng / tối riêng cho điện thoại, không ảnh hưởng máy tính */
+#mtheme{display:none}
+@media (hover:none) and (pointer:coarse){
+#mtheme{display:flex;gap:8px;align-items:center;margin:8px 0}
+#mtheme button{flex:1;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+#mtheme button[aria-pressed="true"]{border-color:var(--accent);font-weight:700}
+html:root[data-mtheme="light"]{color-scheme:light;--bg:#fff;--card:#fff;--ink:#000;--mute:#555;--line:#ccc;--accent:#1d5fd1;--accentInk:#fff;--ok:#1b9a57;--okBg:#dcf5e6;--bad:#d43f3f;--badBg:#fcdcdc;--hover:#f2f2f2;--warn:#d98200;--warnBg:#fff1d6;--mark:#7a3fd1;--markBg:#efe5fc}
+html:root[data-mtheme="dark"]{color-scheme:dark;--bg:#000;--card:#121212;--ink:#fff;--mute:#b5b5b5;--line:#333;--accent:#5b9bff;--accentInk:#000;--ok:#43d28a;--okBg:#12392a;--bad:#ff7070;--badBg:#40191c;--hover:#202020;--warn:#ffb347;--warnBg:#3b2c10;--mark:#b48cff;--markBg:#2c2147}
+}
+/* 🩸 Giao ước máu: viền đen/trắng theo nền + mưa máu */
+#quiz.pact{border:4px solid var(--pactEdge);box-shadow:0 0 22px var(--pactEdge)}
+#pactFx{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden;transition:opacity 1s}
+#pactFx i{position:absolute;top:0;width:3px;border-radius:0 0 3px 3px;background:linear-gradient(transparent,#c1121f 60%,#8b0000);opacity:.8;transform:translateY(-15vh);animation:pactDrop linear infinite}
+@keyframes pactDrop{to{transform:translateY(110vh)}}
+@media (prefers-reduced-motion:reduce){#pactFx{display:none}}
+/* 💥 Đại bạo phát: con mắt hố đen + không gian trắng vặn vẹo, 3 giây */
+#bangFx{position:fixed;inset:0;z-index:-1;background:#04060d;overflow:hidden;animation:bangIn 3s ease both}
+#bangFx canvas{position:absolute;inset:0;width:100%;height:100%}
+#bangFx canvas:first-child{animation:bangEye 3s ease-out both}
+#bangFx canvas:last-child{animation:bangWarp 1.5s ease-in-out infinite alternate}
+#quiz.bang{background:color-mix(in srgb,var(--card) 68%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:none}
+@keyframes bangIn{0%{opacity:0}8%,80%{opacity:1}100%{opacity:0}}
+@keyframes bangEye{from{transform:scale(1.45) rotate(-8deg)}to{transform:scale(1) rotate(3deg)}}
+@keyframes bangWarp{from{transform:scale(1.02) skew(-1deg)}to{transform:scale(1.14) skew(2deg,1deg)}}
+@media (prefers-reduced-motion:reduce){#bangFx canvas{animation:none!important}}
+/* 🔥 Phượng hoàng tái sinh: cánh bọc thân → xoay 1 vòng → tung cánh thét → sóng nhiệt */
+#quiz.sacburn{position:relative;isolation:isolate;background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;animation:none!important}
+#sacFx{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);z-index:-1;pointer-events:none}
+#quiz.sacback{animation:sacBack .7s ease-out}
+@keyframes sacBack{from{filter:brightness(1.8) sepia(.6)}to{filter:none}}
+.bkrow{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.bkrow>.go{flex:1 1 180px;width:auto;margin:0;padding:12px;border-radius:10px;font-size:1rem;text-align:center;cursor:pointer}
+#musPanel{margin:-6px 0 16px;padding:14px;border:1px solid var(--line);border-radius:10px}
+#musPanel::before{content:"AUDIO · PLAYER";display:block;margin-bottom:12px;font:700 .68rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--mute)}
+#musPanel[hidden]{display:none}
+#musBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+#musPanel button{width:auto;min-height:36px;margin:0;padding:7px 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--accent);border-radius:6px;background:transparent;color:var(--accent);font:700 .76rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;transition:background .15s,color .15s,box-shadow .15s}
+#musPanel button svg{width:13px;height:13px;flex:none}
+#musPanel button:disabled{opacity:.4;cursor:default}
+#musPanel #musPlay{background:var(--accent);color:var(--accentInk);box-shadow:0 0 10px var(--accent);min-width:104px}
+@media (hover:hover){#musPanel button:not(:disabled):hover{background:var(--accent);color:var(--accentInk);box-shadow:0 0 12px var(--accent)}}
+#musPanel button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.musl{margin-left:auto;font:700 .72rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;color:var(--mute)}
+#musVolV{min-width:38px;text-align:right;font:600 .76rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--accent);font-variant-numeric:tabular-nums}
+#musVol{-webkit-appearance:none;appearance:none;width:130px;height:26px;margin:0;background:transparent;cursor:pointer;--v:80%}
+#musVol:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+#musVol::-webkit-slider-runnable-track{box-sizing:border-box;height:10px;border:1px solid var(--line);border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 5px,var(--card) 5px 7px),linear-gradient(90deg,transparent,var(--accent)) 0 0/var(--v) 100% no-repeat,var(--hover)}
+#musVol::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-3px;background:var(--accent);border:2px solid var(--card);box-shadow:0 0 8px var(--accent);transform:rotate(45deg)}
+#musVol::-moz-range-track{box-sizing:border-box;height:10px;border:1px solid var(--line);border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 5px,var(--card) 5px 7px),linear-gradient(90deg,transparent,var(--accent)) 0 0/var(--v) 100% no-repeat,var(--hover)}
+#musVol::-moz-range-thumb{box-sizing:border-box;width:12px;height:12px;border-radius:0;background:var(--accent);border:2px solid var(--card);box-shadow:0 0 8px var(--accent);transform:rotate(45deg)}
+#musSeek{display:flex;align-items:center;gap:12px;margin:0 0 12px;font:600 .78rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.05em;color:var(--ink)}
+#musSeek span{min-width:44px;font-variant-numeric:tabular-nums}
+#musSeek span:last-child{text-align:right;color:var(--mute)}
+#musT{color:var(--accent)}
+#musTrack{position:relative;flex:1;height:26px;cursor:pointer;touch-action:none;outline:none;--p:0%}
+#musTrack::before{content:"";position:absolute;left:0;right:0;top:50%;height:10px;transform:translateY(-50%);border:1px solid var(--line);border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 9px,var(--line) 9px 10px)}
+#musFill{position:absolute;left:0;top:50%;height:10px;width:var(--p);transform:translateY(-50%);border-radius:3px;background:linear-gradient(90deg,transparent,var(--accent));-webkit-mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 7px);mask:repeating-linear-gradient(90deg,#000 0 5px,transparent 5px 7px);filter:drop-shadow(0 0 4px var(--accent))}
+#musHead{position:absolute;top:50%;left:var(--p);width:12px;height:12px;background:var(--accent);border:2px solid var(--card);box-shadow:0 0 8px var(--accent);transform:translate(-50%,-50%) rotate(45deg);transition:transform .15s}
+#musHead::after{content:"";position:absolute;left:50%;top:-14px;width:1px;height:36px;background:var(--accent);opacity:.45;transform:translateX(-50%) rotate(-45deg)}
+#musTrack:hover #musHead,#musTrack.drag #musHead{transform:translate(-50%,-50%) rotate(45deg) scale(1.3)}
+#musTrack.live #musHead{animation:musPulse 1.6s ease-in-out infinite}
+@keyframes musPulse{50%{box-shadow:0 0 14px var(--accent),0 0 2px var(--accent)}}
+#musTrack:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+#musTrack.off{opacity:.45;cursor:default}
+#musTrack.off #musHead{display:none}
+@media (prefers-reduced-motion:reduce){#musTrack.live #musHead{animation:none}}
+#musSlots{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.muslot{display:flex;gap:6px;min-width:0}
+#musSlots .pick{flex:1;min-width:0;justify-content:flex-start !important;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block !important;border-color:var(--line) !important;color:var(--ink) !important;text-transform:none !important;letter-spacing:.02em !important}
+#musSlots .pick:not(:disabled):hover{border-color:var(--accent) !important}
+#musSlots .muslot button:not(.pick){width:36px !important;padding:0 !important;border-color:var(--line);color:var(--mute)}
+#musSlots .empty .pick{border-style:dashed !important;opacity:.7;color:var(--mute) !important}
+#musSlots .now .pick{border-color:var(--accent) !important;color:var(--accent) !important;background:var(--hover) !important;box-shadow:0 0 10px var(--accent) !important}
+#musSlots .now .pick::before{content:"▸ ";color:var(--accent)}
+#musMini{position:fixed;left:12px;bottom:12px;z-index:50;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer;box-shadow:0 0 10px var(--accent)}
+#musMini svg{width:16px;height:16px}
+#musMini .eq rect{transform-box:fill-box;transform-origin:bottom;animation:musEq .9s ease-in-out infinite}
+#musMini .eq rect:nth-child(2){animation-delay:-.3s}#musMini .eq rect:nth-child(3){animation-delay:-.6s}
+@keyframes musEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){#musMini .eq rect{animation:none}}
+#musMini[hidden]{display:none}
+#kho{position:fixed;inset:0;z-index:70;overflow:auto;background:var(--bg);color:var(--ink);padding:16px}
+#kho[hidden]{display:none}
+#kho>div{max-width:900px;margin:0 auto}
+#kho .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:760px){#kho .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){#kho .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#kho label{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;min-height:210px;padding:16px 10px 14px;text-align:center;background:var(--card);border:2px solid var(--line);border-radius:14px;cursor:pointer;transition:opacity .2s,border-color .2s}
+#kho label:has(input:checked){border-color:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 35%,transparent)}
+#kho label:not(:has(input:checked)){opacity:.6}
+#kho .ic{font-size:2.8rem;line-height:1.2}
+#kho .nm{font-weight:700;font-size:.95rem;line-height:1.35}
+#kho input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:48px;height:26px;margin:0;border-radius:13px;background:var(--mute);cursor:pointer;transition:background .2s}
+#kho input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+#kho input:checked{background:var(--ok)}
+#kho input:checked::after{transform:translateX(22px)}
+#kho{--bg:#070b18;--card:#0e1630;--ink:#e8f4ff;--mute:#7f93b8;--line:#223158;--accent:#22d3ee;background:radial-gradient(circle at 50% 0,#14224a,#070b18 65%)}
+#kho label:has(input:checked){background:linear-gradient(160deg,#112a4a,#1a1440);box-shadow:0 0 14px rgba(34,211,238,.45),inset 0 0 18px rgba(139,92,246,.25)}
+#kho .nm small{display:block;margin-top:4px;font-weight:400;font-size:.78rem;color:var(--mute)}
+#kho input{background:#26324f;box-shadow:inset 0 0 0 1px #46598a}
+#kho input:checked{background:linear-gradient(90deg,#22d3ee,#8b5cf6);box-shadow:0 0 10px #22d3ee}
+#kho .back{background:var(--card);color:var(--accent);border-color:var(--line)}
+#kho .back{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;min-height:40px;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+#phxFx{position:fixed;inset:0;z-index:60;overflow:hidden;background:radial-gradient(circle,rgba(120,30,0,.93),rgba(12,2,2,.97) 70%)}
+#phxFx canvas{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -404,7 +515,24 @@ html.zw-clip{overflow-x:hidden}
   </div>
   <div id="hasbank">
   <div class="curbank"><span>Bộ đề đang dùng:</span> <b id="bkname"></b> <small id="bkn"></small></div>
-  <button class="go alt" id="bkbtn" type="button" style="margin:0 0 16px">📚 Bộ đề (thêm / đổi bộ đề)</button>
+  <div class="bkrow">
+    <button class="go alt" id="bkbtn" type="button">📚 Bộ đề (thêm / đổi)</button>
+    <button class="go alt" type="button" id="musOpen" aria-expanded="false" aria-controls="musPanel">🎵 Thêm âm thanh</button>
+  </div>
+  <div id="musPanel" hidden>
+    <div id="musBar">
+      <button type="button" class="alt" id="musPlay"></button>
+      <button type="button" class="alt" id="musNext" aria-label="Âm thanh tiếp theo"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2.5v11l8-5.5zM11.5 2.5h2.5v11h-2.5z"/></svg></button>
+      <span class="musl">VOL</span><input type="range" id="musVol" min="0" max="100" aria-label="Âm lượng"><span id="musVolV">80%</span>
+    </div>
+    <div id="musSeek">
+      <span id="musT">00:00</span>
+      <div id="musTrack" role="slider" tabindex="0" aria-label="Tiến trình phát" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="musFill"></div><div id="musHead"></div></div>
+      <span id="musD">--:--</span>
+    </div>
+    <div id="musSlots"></div>
+    <input type="file" id="musFile" accept="audio/*,video/mp4,.mp3,.m4a,.mp4" multiple hidden>
+  </div>
   <p class="hint" id="bkshuf" hidden style="margin:-6px 0 14px">Bộ đề này giữ nguyên thứ tự đáp án A–D như lúc nhập.</p>
   <strong>Chọn chế độ làm bài</strong>
   <div class="counts" id="modes"></div>
@@ -422,6 +550,18 @@ html.zw-clip{overflow-x:hidden}
   <div class="bhead"><h2>📚 Bộ đề</h2><button class="back" id="bkback" type="button">← Về màn chính</button></div>
   <div id="bklist"></div>
   <button class="go" id="bkadd" type="button">+ Thêm bộ đề mới</button>
+  <div class="rcard" style="margin-top:14px">
+    <h3>🌐 Thư viện đề</h3>
+    <p class="hint"><b>Đăng đề</b></p>
+    <p class="hint" id="lbWho"></p>
+    <div class="lib"><select id="lbDeck" aria-label="Chọn bộ đề để đăng"></select><input id="lbNew" placeholder="Đặt mã đề (vd: mang-01)"></div>
+    <div class="bkrow"><button type="button" id="lbUp">☁️ Đăng đề</button></div>
+    <p class="hint">Đăng lại mã cũ của bạn sẽ ghi đè đề cũ.</p>
+    <p class="hint">Lấy đề (không cần đăng nhập): điền tên người đăng và mã đề.</p>
+    <div class="lib"><input id="lbName" placeholder="Tên người đăng"><input id="lbCode" placeholder="Mã đề"></div>
+    <div class="bkrow"><button type="button" id="lbGet">⬇️ Lấy đề về máy</button></div>
+    <p class="hint" id="lbMsg" role="status"></p>
+  </div>
   <p class="hint">Bộ đề bạn thêm được lưu ngay trên trình duyệt của thiết bị này, nên người khác mở trang sẽ không thấy. Mỗi bộ đề có kỉ lục riêng.</p>
 </section>
 
@@ -463,7 +603,7 @@ html.zw-clip{overflow-x:hidden}
   <div class="fxbar" id="fxbar"></div>
   <p class="q" id="q"></p>
   <div class="opts" id="opts"></div>
-  <div class="foot"><span class="msg" id="msg"></span><button class="next" id="next" hidden>Câu tiếp theo</button></div>
+  <div class="foot"><button type="button" class="giveup" id="giveup">🏳️ Bỏ cuộc</button><span class="msg" id="msg"></span><button class="next" id="next" hidden>Câu tiếp theo</button></div>
 </section>
 
 <section id="arrange" class="card" hidden>
@@ -522,7 +662,15 @@ html.zw-clip{overflow-x:hidden}
       <input type="range" id="sfxVol" min="0" max="100" step="5" value="60" aria-label="Âm lượng">
       <output id="sfxOut" for="sfxVol">60%</output>
     </div>
+    <div id="mtheme" role="group" aria-label="Giao diện điện thoại"><button type="button" data-m="light">☀️ Sáng</button><button type="button" data-m="dark">🌙 Tối</button></div>
     <button class="go alt" id="recbtn" type="button">🏆 Xem kỉ lục</button>
+    <button class="go alt" id="khoBtn" type="button">🎒 Kho đồ</button>
+    <details class="spbox">
+      <summary>👤 Tài khoản</summary>
+      <div class="lib"><input id="lbUser" placeholder="Tên tài khoản (không dấu)" autocomplete="username"><input id="lbPass" type="password" placeholder="Mật khẩu (từ 6 ký tự)" autocomplete="current-password"></div>
+      <div class="bkrow"><button type="button" id="lbIn">Đăng nhập</button><button type="button" id="lbReg" class="alt">Tạo tài khoản</button><button type="button" id="lbOut" class="alt" hidden>Đăng xuất</button></div>
+      <p class="hint" id="lbAcc" role="status"></p>
+    </details>
     <details class="spbox" id="spHelp">
       <summary>📖 Cách dùng</summary>
       <p class="hint">Câu hỏi được xáo ngẫu nhiên mỗi lần. Phím 1–4 (hoặc A–D) để chọn, Enter để sang câu tiếp. Ở chế độ Thử thách, phím Q, W, E dùng 3 thẻ xếp đầu.</p>
@@ -627,7 +775,7 @@ function buildModes(){
     const b = document.createElement('button');
     b.className = 'cnt'; b.type = 'button';
     b.setAttribute('aria-pressed', MODE === key);
-    b.innerHTML = name + '<small>' + desc + '</small>';
+    b.textContent = name; b.title = desc;
     b.onclick = () => { MODE = key; try { localStorage.setItem(MODE_KEY, key); } catch (e) {} buildModes(); };
     $('modes').appendChild(b);
   });
@@ -708,8 +856,12 @@ function gnow(){
   gLast = n; return gT;
 }     // inv: số thẻ còn lại; qFx: thẻ đang dùng cho câu hiện tại
 // cấu hình thẻ của bộ đề: { n: số thẻ mỗi lượt, types: [loại thẻ được bật] } (đọc được cả định dạng cũ {fifty: 2})
+// đề không cài thẻ thì dùng mặc định: 3 thẻ mỗi lượt, số là tỷ lệ xuất hiện
+const DEF_W = Object.assign(Object.fromEntries(CARDS.map(x => [x.id, 1])), { fifty: 5, slow: 3, freeze: 5, deny: 5, burn: 5, skip: 5, guard: 5 });
+const DEF_CARDS = { n: 3, w: DEF_W };
 function cardCfg(b){
-  const c = b && b.cards; if (!c) return { n: 0, types: [] };
+  if (!b) return { n: 0, types: [] };
+  const c = b.cards || DEF_CARDS;
   const ids = CARDS.map(x => x.id);
   if (c.n === undefined){ const types = ids.filter(id => c[id] > 0); const w = {}; types.forEach(id => { w[id] = 1; }); return { n: types.reduce((a, id) => a + c[id], 0), types, w }; }
   if (c.w){                                   // định dạng mới: w = { id thẻ: trọng số tỷ lệ }, 0 = không xuất hiện
@@ -783,7 +935,7 @@ function refreshCards(){
 function tick(){
   updClock();
   zwSync();
-  $('speed').classList.toggle('gold', goldLeft > 0);
+  $('speed').classList.toggle('gold', goldLeft > 0 && !(window.fxOff && window.fxOff.gold));
   if (!$('quiz').hidden && scored() && !answered && !revive){
     const dt = gnow() - qStart, sp = $('speed');
     sp.firstElementChild.style.width = Math.max(0, 1 - dt / fastMs()) * 100 + '%';
@@ -903,6 +1055,260 @@ function slowFxStop(){
   const el = slowFxEl; slowFxEl = null;
   if (el){ el.classList.remove('on'); setTimeout(() => el.remove(), 1100); }
 }
+let pactFxTimers = [];
+function pactFxStop(){
+  pactFxTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); pactFxTimers = [];
+  const el = document.getElementById('pactFx'); if (el) el.remove();
+  $('quiz').classList.remove('pact');
+}
+function pactFxStart(){
+  pactFxStop();
+  // nền sáng thì viền đen, nền tối thì viền trắng
+  const rgb = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255]).map(Number);
+  $('quiz').style.setProperty('--pactEdge', rgb[0] + rgb[1] + rgb[2] > 382 ? '#000' : '#fff');
+  $('quiz').classList.add('pact');
+  const el = document.createElement('div'); el.id = 'pactFx'; el.setAttribute('aria-hidden', 'true');
+  for (let k = 0; k < 70; k++){
+    const d = document.createElement('i'), dur = .6 + Math.random() * .7;
+    d.style.left = (Math.random() * 100) + '%';
+    d.style.height = (18 + Math.random() * 30) + 'px';
+    d.style.animationDuration = dur + 's';
+    d.style.animationDelay = (Math.random() * dur) + 's';
+    el.appendChild(d);
+  }
+  document.body.appendChild(el);
+  pactFxTimers.push(setTimeout(() => { el.style.opacity = 0; }, 9000), setTimeout(pactFxStop, 10000),
+    setInterval(() => { if ($('quiz').hidden) pactFxStop(); }, 500));
+}
+let bangFxTimer = null;
+function bangFxStop(){
+  clearTimeout(bangFxTimer);
+  const el = document.getElementById('bangFx'); if (el) el.remove();
+  $('quiz').classList.remove('bang');
+}
+function bangFxStart(){
+  bangFxStop();
+  const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2, R = Math.min(W, H) * .4, TAU = Math.PI * 2;
+  const el = document.createElement('div'); el.id = 'bangFx'; el.setAttribute('aria-hidden', 'true');
+  const make = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; el.appendChild(c); return c.getContext('2d'); };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  // lớp 1: con mắt (quầng sáng, các vòng mống mắt, con ngươi đen, khói)
+  let g = make();
+  const glow = g.createRadialGradient(cx, cy, R * .3, cx, cy, R * 1.8);
+  glow.addColorStop(0, '#000'); glow.addColorStop(.4, 'rgba(120,160,220,.55)'); glow.addColorStop(1, 'rgba(4,6,13,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  for (let k = 0; k < 150; k++){
+    const a = rnd(0, TAU), warm = Math.cos(a) > .6 || Math.cos(a) < -.8;
+    g.strokeStyle = warm ? 'rgba(255,226,160,' + rnd(.08, .4) + ')' : 'rgba(170,205,255,' + rnd(.06, .35) + ')';
+    g.lineWidth = rnd(1, R * .03);
+    g.beginPath(); g.ellipse(cx, cy, R * rnd(.55, 1.1), R * rnd(.55, 1.05), rnd(-.2, .2), a, a + rnd(.4, 2)); g.stroke();
+  }
+  g.filter = 'blur(12px)';
+  for (let k = 0; k < 28; k++){
+    let x = cx + rnd(-R, R) * .5, y = cy + (k % 2 ? 1 : -1) * R * .7;
+    g.strokeStyle = 'rgba(160,200,255,.16)'; g.lineWidth = rnd(6, 20); g.beginPath(); g.moveTo(x, y);
+    g.bezierCurveTo(x + rnd(-R, R), y + (k % 2 ? R : -R) * .5, x + rnd(-R, R), y + (k % 2 ? R : -R), x + rnd(-R, R) * .5, k % 2 ? H : 0); g.stroke();
+  }
+  g.filter = 'none'; g.globalCompositeOperation = 'source-over';
+  g.shadowColor = '#fff3cf'; g.shadowBlur = R * .2; g.fillStyle = '#000';
+  g.beginPath(); g.arc(cx, cy, R * .48, 0, TAU); g.fill(); g.shadowBlur = 0;
+  g.fillStyle = 'rgba(200,225,255,.85)';
+  for (let k = 0; k < 14; k++){ g.beginPath(); g.arc(cx - R * .17 + rnd(-R, R) * .06, cy - R * .1 + rnd(-R, R) * .04, rnd(1, R * .025), 0, TAU); g.fill(); }
+  // lớp 2: không gian trắng vặn vẹo kiểu mực loang, chừa con ngươi
+  g = make();
+  const blot = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+  const splash = (x0, y0, x1, y1, size, color) => {
+    g.fillStyle = color;
+    for (let k = 0; k <= 34; k++){
+      const t = k / 34, x = x0 + (x1 - x0) * t + rnd(-size, size) * .5, y = y0 + (y1 - y0) * t + rnd(-size, size) * .5;
+      blot(x, y, rnd(.3, .8) * size);
+      for (let j = 0; j < 9; j++){ const a = rnd(0, TAU), d = size * rnd(.6, 1.8); blot(x + Math.cos(a) * d, y + Math.sin(a) * d, rnd(1, size * .16)); }
+    }
+  };
+  const S = Math.min(W, H) * .09;
+  splash(-S, cy + R * .2, W + S, cy - R * 1.7, S, '#f6f8ff');
+  splash(W + S, cy + R * .3, cx - R * .2, H + S, S * 1.3, '#f6f8ff');
+  splash(-S, -S, cx - R, cy - R, S * .8, '#f6f8ff');
+  splash(W * .9, cy - R * 1.2, W * .7, cy - R * .5, S * .7, '#04060d');
+  splash(0, H * .9, W * .25, H * .7, S * .7, '#04060d');
+  g.globalCompositeOperation = 'destination-out'; blot(cx, cy, R * .5);
+  document.body.appendChild(el); $('quiz').classList.add('bang');
+  bangFxTimer = setTimeout(bangFxStop, 3000);
+}
+let sacRaf = 0, sacCv = null;
+function sacFxStop(){
+  cancelAnimationFrame(sacRaf);
+  if (sacCv){ sacCv.remove(); sacCv = null; }
+  $('quiz').classList.remove('sacburn', 'sacback');
+}
+function sacFxStart(){
+  sacFxStop();
+  const box = $('quiz'), BURN = 3600, GONE = 5000, S = .6;   // S: độ phân giải lớp giấy
+  const cv = sacCv = document.createElement('canvas'), c = cv.getContext('2d');
+  cv.id = 'sacFx'; cv.setAttribute('aria-hidden', 'true');
+  const probe = document.createElement('canvas').getContext('2d');
+  const rgb = v => { probe.fillStyle = getComputedStyle(box).getPropertyValue(v).trim(); probe.fillRect(0, 0, 1, 1); return probe.getImageData(0, 0, 1, 1).data; };
+  const card = rgb('--card'), line = rgb('--line');
+  const paper = [0, 1, 2].map(j => card[j] * .9 + [196, 160, 100][j] * .1);   // ngả màu giấy hợp đồng
+  const corners = shuffle([[0, 0], [1, 0], [0, 1], [1, 1]]).slice(0, 3);
+  const seed = Math.random() * 99;
+  const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed) * 43758.5; return v - Math.floor(v); };
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+    return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
+  let w = 0, h = 0, img, field, edge;
+  function build(){
+    w = cv.width = Math.max(1, Math.round(box.offsetWidth * S)); h = cv.height = Math.max(1, Math.round(box.offsetHeight * S));
+    img = c.createImageData(w, h); field = new Float32Array(w * h); edge = new Uint8Array(w * h);
+    const R = 16 * S; let max = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+      const n = y * w + x;
+      let d = Math.min(...corners.map(k => Math.hypot(x - k[0] * w, y - k[1] * h))) / S;
+      d += (noise(x / 24, y / 24) - .5) * 90 + (noise(x / 6, y / 6) - .5) * 26;
+      field[n] = d; if (d > max) max = d;
+      const dx = Math.max(R - x, x - (w - 1 - R), 0), dy = Math.max(R - y, y - (h - 1 - R), 0);
+      const inside = dx && dy ? R - Math.hypot(dx, dy) : Math.min(x, y, w - 1 - x, h - 1 - y);
+      edge[n] = inside < 0 ? 0 : inside < 1 ? 1 : 2;       // 0 ngoài khung, 1 viền, 2 ruột
+    }
+    for (let n = 0; n < field.length; n++) field[n] /= max;
+  }
+  build();
+  box.appendChild(cv); box.classList.add('sacburn');
+  const t0 = performance.now();
+  function frame(now){
+    const t = now - t0;
+    if (t >= BURN + GONE){ sacFxStop(); box.classList.add('sacback'); setTimeout(() => box.classList.remove('sacback'), 700); return; }
+    sacRaf = requestAnimationFrame(frame);
+    if (box.hidden) return;
+    if (t > BURN + 500){ c.clearRect(0, 0, w, h); return; }
+    if (Math.abs(box.offsetWidth * S - w) > 1 || Math.abs(box.offsetHeight * S - h) > 1) build();
+    const front = Math.pow(t / BURN, 2.4) * 1.12 - .015;    // càng vào sâu càng nhanh
+    const D = img.data;
+    for (let n = 0; n < field.length; n++){
+      const k = n * 4, a = field[n] - front, f = Math.random();
+      let r = 0, g = 0, b = 0, al = 0;
+      if (edge[n]){
+        if (a > .09){ const col = edge[n] === 1 ? line : paper; r = col[0]; g = col[1]; b = col[2]; al = 255; }
+        else if (a > .035){ const m = (a - .035) / .055; r = 45 + (paper[0] - 45) * m; g = 20 + (paper[1] - 20) * m; b = 8 + (paper[2] - 8) * m; al = 255; }  // ám nâu
+        else if (a > .012){ r = 28; g = 12; b = 6; al = 255; }                         // than
+        else if (a > -.008){ r = 255; g = 110 + f * 140; b = f * 50; al = 255; }       // mép lửa
+        else if (a > -.05 && f < .05){ r = 255; g = 130; b = 20; al = 220; }           // tàn đỏ
+      }
+      D[k] = r; D[k + 1] = g; D[k + 2] = b; D[k + 3] = al;
+    }
+    c.putImageData(img, 0, 0);
+  }
+  frame(t0);
+  playSfx('sac');
+}
+let phxTimer = null, phxRaf = 0;
+function phxFxStop(){
+  clearTimeout(phxTimer); phxTimer = null; cancelAnimationFrame(phxRaf);
+  const el = document.getElementById('phxFx'); if (el) el.remove();
+}
+function phxFxStart(){
+  phxFxStop();
+  const g0 = gnow();   // thời gian xem hoạt ảnh không tính vào bài
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, DUR = still ? 900 : 4400;
+  const el = document.createElement('div'); el.id = 'phxFx'; el.setAttribute('aria-hidden', 'true');
+  const cv = document.createElement('canvas'); el.appendChild(cv); document.body.appendChild(el);
+  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), U = Math.min(W, H * .9) / 470;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext('2d'), TAU = Math.PI * 2;
+  const cl = x => Math.max(0, Math.min(1, x)), seg = (t, a, b) => cl((t - a) / (b - a));
+  const io = x => x * x * (3 - 2 * x), back = x => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
+  const mix = (a, b, k) => a + (b - a) * k;
+  const bez = (p, q, r, t) => [0, 1].map(j => (1 - t) * (1 - t) * p[j] + 2 * t * (1 - t) * q[j] + t * t * r[j]);
+  const fire = c.createRadialGradient(0, -30, 5, 0, -30, 270);
+  [[0, '#fff6b8'], [.25, '#ffc21a'], [.55, '#ff5a00'], [1, '#a80a00']].forEach(s => fire.addColorStop(s[0], s[1]));
+  function feather(x, y, ang, len, w){
+    c.save(); c.translate(x, y); c.rotate(ang);
+    c.beginPath(); c.moveTo(0, 0);
+    c.quadraticCurveTo(len * .45, -w, len, 0); c.quadraticCurveTo(len * .5, w * .8, 0, 0);
+    c.fillStyle = fire; c.fill();
+    c.strokeStyle = 'rgba(255,225,120,.55)'; c.lineWidth = 1.2; c.stroke();
+    c.restore();
+  }
+  // open: 0 = cánh bọc kín thân, 1 = tung hết cỡ
+  function wing(side, open, flap){
+    c.save(); c.scale(side, 1);
+    [[13, 1, 17], [10, .68, 15], [8, .42, 12]].forEach(([n, sc, w]) => {
+      for (let k = n - 1; k >= 0; k--){
+        const t = k / (n - 1);
+        const A = bez([34, 8], [112, -85], [-6, -168], t), B = bez([14, -28], [70, -112], [150, -118], t);
+        const ang = mix(mix(1.85, 2.3, t), mix(1.95, -.75, t) + flap * t, open);
+        feather(mix(A[0], B[0], open), mix(A[1], B[1], open), ang, mix(150 + 45 * t, 75 + 120 * t, open) * sc, w);
+      }
+    });
+    c.restore();
+  }
+  function body(t, cry){
+    for (let k = -3; k <= 3; k++) feather(k * 5, 45, Math.PI / 2 - k * .17 + Math.sin(t / 190 + k) * .07, 175 - Math.abs(k) * 22, 16);
+    c.fillStyle = fire; c.beginPath(); c.ellipse(0, 8, 31, 60, 0, 0, TAU); c.fill();
+    c.save(); c.translate(0, -35); c.rotate(mix(.5, -.35, cry));
+    c.beginPath(); c.moveTo(-15, 5); c.quadraticCurveTo(-22, -40, -8, -68); c.lineTo(14, -66); c.quadraticCurveTo(6, -30, 17, 2); c.fill();
+    [[-2.6, 62], [-2.25, 50], [-1.9, 40]].forEach(f => feather(0, -76, f[0] + Math.sin(t / 130 + f[1]) * .08, f[1], 9));
+    c.beginPath(); c.arc(4, -72, 16, 0, TAU); c.fill();
+    c.fillStyle = '#ffd21f';
+    c.beginPath(); c.moveTo(13, -84); c.quadraticCurveTo(46, -82, 56, -68 - cry * 8); c.lineTo(17, -72); c.fill();
+    c.save(); c.translate(16, -70); c.rotate(cry * .6); c.beginPath(); c.moveTo(0, -2); c.lineTo(34, 1); c.lineTo(0, 9); c.fill(); c.restore();
+    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(9, -76, 5, 2 + cry, -.2, 0, TAU); c.fill();
+    c.restore();
+  }
+  const embers = Array.from({ length: 90 }, () => ({ x: Math.random() * 2 - 1, y: Math.random(), v: .2 + Math.random() * .5, r: 1 + Math.random() * 3 }));
+  const t0 = performance.now();
+  function frame(now){
+    const t = still ? 3000 : now - t0;
+    const fold = io(seg(t, 0, 800)), th = TAU * io(seg(t, 850, 2150)), burst = seg(t, 2250, 2700), cry = io(seg(t, 2350, 2650));
+    const open = burst > 0 ? back(burst) : .55 * (1 - fold);
+    const shake = !still && t > 2350 && t < 3600 ? 9 * (1 - seg(t, 2350, 3600)) : 0;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    c.globalAlpha = 1;
+    c.translate(W / 2 + (Math.random() - .5) * shake * 2, H / 2 + (Math.random() - .5) * shake * 2);
+    // sóng nhiệt: vòng méo, lan dần ra ngoài
+    for (let n = 0; n < 5; n++){
+      const p = seg(t, 2400 + n * 240, 3600 + n * 240); if (p <= 0 || p >= 1) continue;
+      const R = (40 + p * Math.hypot(W, H) * .6);
+      c.beginPath();
+      for (let j = 0; j <= 90; j++){
+        const a = j / 90 * TAU, r = R + Math.sin(a * 11 + t / 55 + n) * 9 * (1 + p);
+        c[j ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
+      }
+      c.strokeStyle = 'rgba(255,120,20,' + (1 - p) * .28 + ')'; c.lineWidth = 46 * (1 - p) + 8; c.stroke();
+      c.strokeStyle = 'rgba(255,236,160,' + (1 - p) + ')'; c.lineWidth = 7 * (1 - p) + 1; c.stroke();
+    }
+    c.scale(U, U);
+    // vòng lửa xoáy quanh khi đang xoay (nửa sau vẽ trước, nửa trước vẽ sau)
+    const whirl = Math.sin(Math.PI * seg(t, 850, 2250));
+    const ring = front => { for (let j = 0; j < 70; j++){
+      const a = th * 2 + j * .5, z = Math.sin(a); if ((z > 0) !== front || whirl <= 0) continue;
+      c.fillStyle = 'rgba(255,' + (110 + j * 2) + ',20,' + whirl * (front ? .95 : .4) + ')';
+      c.beginPath(); c.arc(Math.cos(a) * (150 + z * 12), 150 - j * 4.6 + z * 28, 4 + z * 2, 0, TAU); c.fill();
+    } };
+    ring(false);
+    c.save();
+    const turn = Math.cos(th);
+    c.scale((turn < 0 ? -1 : 1) * Math.max(.28, Math.abs(turn)), 1);
+    c.shadowColor = '#ff6a00'; c.shadowBlur = 14;
+    const flap = Math.sin(t / 110) * .09 * cry;
+    if (open > .45){ wing(-1, open, flap); wing(1, open, flap); body(t, cry); }
+    else { body(t, cry); wing(-1, open, 0); wing(1, open, 0); }
+    if (turn < 0){ c.fillStyle = 'rgba(60,0,0,.3)'; c.globalCompositeOperation = 'source-atop'; c.fillRect(-300, -300, 600, 600); }
+    c.restore();
+    ring(true);
+    embers.forEach(e => {
+      const y = 240 - ((e.y + t / 1000 * e.v) % 1) * 480;
+      c.fillStyle = 'rgba(255,190,60,.8)'; c.beginPath(); c.arc(e.x * 240 + Math.sin(t / 300 + e.y * 9) * 10, y, e.r, 0, TAU); c.fill();
+    });
+    const flash = t > 2250 ? 1 - seg(t, 2250, 2650) : 0;
+    if (flash > 0){ c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = 'rgba(255,240,200,' + flash * .85 + ')'; c.fillRect(0, 0, cv.width, cv.height); }
+    el.style.opacity = still ? 1 : Math.min(seg(t, 0, 250), 1 - seg(t, DUR - 400, DUR));
+    if (!still) phxRaf = requestAnimationFrame(frame);
+  }
+  frame(t0);
+  playSfx('phoenix');
+  phxTimer = setTimeout(() => { phxFxStop(); gnow(); gT = g0; qStart = g0; }, DUR);
+}
 function slowFxStart(ms){
   slowFxStop();
   const el = document.createElement('div'); el.id = 'slowFx'; el.setAttribute('aria-hidden', 'true');
@@ -910,9 +1316,9 @@ function slowFxStart(ms){
   for (let k = 0; k < N; k++){
     const d = document.createElement('i'), dur = 13 + Math.random() * 7;
     d.style.left = ((k + .15 + Math.random() * .5) / N * 100) + '%';
-    d.style.width = (4 + Math.random() * 3) + 'vw';
-    d.style.animationDuration = dur + 's';
-    d.style.animationDelay = (-Math.random() * dur) + 's';
+    d.style.width = 'max(' + Math.round(90 + Math.random() * 50) + 'px, ' + (11 + Math.random() * 7).toFixed(1) + 'vw)';
+    d.style.animationDuration = dur + 's, ' + (3 + Math.random() * 3) + 's';
+    d.style.animationDelay = (-Math.random() * dur) + 's, ' + (-Math.random() * 6) + 's';
     el.appendChild(d);
   }
   document.body.appendChild(el); slowFxEl = el;
@@ -1168,7 +1574,7 @@ function useCard(id){
   const q = list[i], btns = [...$('opts').children], ca = order.indexOf(q.a);
   if (id === 'fifty'){
     shuffle(btns.map((_, n) => n).filter(n => n !== ca)).slice(0, 2).forEach((n, k) => sukunaCleave(btns[n], k * 140));
-    try { playSfx('slash'); } catch (e) {}
+    if (!(window.fxOff && window.fxOff.fifty)){ try { playSfx('slash'); } catch (e) {} }
     qFx.fifty = true;
   } else if (id === 'tit'){
     titUntil = performance.now() + TIMED_MS;
@@ -1182,7 +1588,7 @@ function useCard(id){
     const pool = [...wcount.keys()]; if (!pool.length) return;
     snap = { order: order.slice(), qFx: Object.assign({}, qFx), elapsed: gnow() - qStart, gone: btns.map((b, n) => b.classList.contains('gone') ? n : -1).filter(n => n >= 0) };
     revive = pool[Math.floor(Math.random() * pool.length)];
-    inv[id]--; render(); return;
+    inv[id]--; render(); phxFxStart(); return;
   } else if (id === 'deny'){
     inv[id]--; denyReality(); try { kcStart(); } catch (e) {} return;
   } else if (id === 'skip'){
@@ -1193,6 +1599,7 @@ function useCard(id){
   } else if (id === 'bang'){
     const sv = streak, burning = performance.now() < burnUntil, g = sv * sv * (burning ? 2 : 1);
     score += g; streak = 0; inv[id]--;
+    bangFxStart();
     $('msg').textContent = '💥 Đại bạo phát: chuỗi ' + sv + ' → +' + g + ' điểm' + (burning ? ' (🕯️ ×2)' : '') + ', chuỗi về 0'; $('msg').className = 'msg ok';
     $('sc').textContent = scoreText(); updSide(); return;
   } else if (id === 'dice'){
@@ -1234,7 +1641,7 @@ function useCard(id){
     if (streak < SAC_MIN) return;
     const sv = streak, k = Math.floor(sv / SAC_PER);
     const cc = cardsOn(BANK), pool = cc ? cc.types : CARDS.map(x => x.id), got = [];
-    streak = 0;
+    streak = 0; sacFxStart();
     for (let n = 0; n < k; n++){
       const t = cc ? pickCard(cc) : pool[Math.floor(Math.random() * pool.length)];
       inv[t] = (inv[t] || 0) + 1; invInit[t] = (invInit[t] || 0) + 1; cardsStart++;
@@ -1245,6 +1652,7 @@ function useCard(id){
   } else if (id === 'pact'){
     if (score < PACT_COST) return;
     score -= PACT_COST;
+    pactFxStart();
     const cc = cardsOn(BANK), pool = cc ? cc.types : CARDS.map(x => x.id), got = [];
     for (let k = 0; k < 2; k++){
       const t = cc ? pickCard(cc) : pool[Math.floor(Math.random() * pool.length)];
@@ -1649,7 +2057,7 @@ function buildCounts(){
 
 function start(items, r){
   round = r || 1;
-  slowFxStop(); burnFxStop(); zwStop(); kcStop(); skipTok++; tvFxStop(); guardFxStop(); gT = 0; gLast = performance.now(); slowUntil = 0; titUntil = 0; burnUntil = 0; freezeLeft = 0; fastLeft = 0; shieldLeft = 0; invest = null; goldLeft = 0; guardLeft = 0; halfOn = false; revive = null; snap = null; skipped = 0; qUndo = null;
+  slowFxStop(); sacFxStop(); phxFxStop(); bangFxStop(); pactFxStop(); burnFxStop(); zwStop(); kcStop(); skipTok++; tvFxStop(); guardFxStop(); gT = 0; gLast = performance.now(); slowUntil = 0; titUntil = 0; burnUntil = 0; freezeLeft = 0; fastLeft = 0; shieldLeft = 0; invest = null; goldLeft = 0; guardLeft = 0; halfOn = false; revive = null; snap = null; skipped = 0; qUndo = null;
   tStart = 0; tEnd = null; sumThink = 0;
   if (round === 1){ score = 0; streak = 0; bestStreak = 0; }
   clearInterval(ticker); $('clock').hidden = !isCh(); if (isCh()){ ticker = setInterval(tick, 100); updClock(); }
@@ -1726,13 +2134,14 @@ function render(){
   if (sn){ sn.gone.forEach(n => { const b = box.children[n]; if (b){ b.classList.add('gone'); b.disabled = true; } }); snap = null; }
   applyBlind();
   $('msg').textContent = ''; $('msg').className = 'msg';
+  $('giveup').textContent = '🏳️ Bỏ cuộc';
   $('next').hidden = true;
   $('next').textContent = revive ? 'Quay lại câu đang làm' : (i === list.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo');
   updSide();
 }
 
 function choose(k){
-  if (answered) return;
+  if (answered || phxTimer) return;
   const pb = $('opts').children[k]; if (!pb || pb.classList.contains('gone')) return;
   if (revive){ chooseRevive(k); return; }
   answered = true; applyBlind();
@@ -1990,6 +2399,14 @@ function pickQuestions(n){
 }
 $('go').onclick = () => { if (!MODE){ buildModes(); return; } curMode = pick; start(pickQuestions(cnt(pick))); };
 $('next').onclick = next;
+// bấm lần 1: trêu; bấm lần 2: bỏ đề, về màn chính
+$('giveup').onclick = e => {
+  const b = $('giveup');
+  if (b.textContent !== '🐔 Sợ à!'){ b.textContent = '🐔 Sợ à!'; return; }
+  if (e.detail > 1) return;   // bấm đúp nhầm thì không tính
+  clearInterval(ticker); clearTimeout(lateTimer); skipTok++; tvFxStop(); answered = true;
+  show('start');
+};
 $('arGo').onclick = beginQuiz;
 $('arReset').onclick = () => { cardOrder = []; buildArrange(); };
 $('again').onclick = () => { show('start'); };
@@ -2326,7 +2743,116 @@ function loadBanks(){
   } catch (e) { return []; }
 }
 function saveBanks(a){ try { localStorage.setItem(BANKS_KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
-const allBanks = () => loadBanks();
+const SAMPLE_ROWS = [["Câu hỏi", "Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D", "Đáp án đúng"],
+  ["CPU có cache L1, L2, L3. Trong đó cache nhanh nhất là:", "L1", "L2", "L3", "Như nhau, chỉ khác về dung lượng", "A"],
+  ["Mainboard là gì?", "Thiết bị lưu trữ", "Bo mạch chủ", "Thiết bị xuất hình", "Thiết bị nhập", "B"],
+  ["Mainboard Micro-ATX có thể lắp vào case ATX không?", "Có", "Không", "Chỉ khi dùng adapter", "Chỉ khi nâng cấp BIOS", "A"],
+  ["Nếu CPU không đúng socket với mainboard thì:", "Lắp được nhưng máy chạy chậm.", "Không lắp được CPU.", "Không nhận RAM.", "Không có vấn đề gì.", "B"],
+  ["Nếu mainboard hỗ trợ DDR5, RAM DDR4 sẽ:", "Chạy chậm", "Không lắp được", "Chạy bình thường", "Chạy nửa tốc độ", "B"],
+  ["Nguồn máy tính còn gọi là gì?", "GPU", "PSU", "UPS", "ROM", "B"],
+  ["Ổ cứng SSD lưu dữ liệu bằng công nghệ nào?", "ổ SSD sử công nghệ lưu trữ từ tính.", "ổ SSD sử công nghệ lưu trữ flash.", "ổ SSD sử công nghệ lưu trữ đĩa từ và đầu kim đọc dữ liệu", "ổ SSD chỉ để đọc dữ liệu. Dữ liệu được ghi vào từ lúc sản xuất.", "B"],
+  ["Tốc độ đọc/ghi dữ liệu giữu ổ cứng SSD và HDD", "Tốc độ đọc/ghi dữ liệu của ổ cứng bằng nhau.", "Tốc độ đọc/ghi dữ liệu của ổ cứng HDD nhanh hơn.", "Tốc độ đọc/ghi dữ liệu của ổ cứng SSD nhanh hơn.", "Tốc độ đọc/ghi dữ liệu của ổ cứng SSD chậm hơn.", "C"],
+  ["Ổ SSD SATA cần nguồn từ:", "Cáp PCI-E", "Cáp SATA power", "Cáp VGA", "Cáp USB", "B"],
+  ["Ổ SSD SATA thường có kích thước phổ biến nào?", "3.5 inch", "2.5 inch", "5 inch", "1.8 inch", "B"],
+  ["RAM có chức năng chính là gì?", "Lưu trữ tạm thời", "Lưu trữ lâu dài", "Xuất hình ảnh", "Cấp điện", "A"],
+  ["RAM DDR4 thường có bao nhiêu chân?", "240", "288", "184", "200", "B"],
+  ["Thiết bị nào giúp làm mát CPU?", "Case", "Heatsink/Fan", "RAM", "SSD", "B"],
+  ["CPU có Base Clock 2.8 GHz, Turbo Boost 4.0 GHz nghĩa là:", "CPU có thể tự động tăng xung lên 4.0 GHz khi cần", "CPU luôn chạy 4.0 GHz", "CPU không chạy dưới 4 GHz", "CPU chỉ chạy 2.8 GHz", "A"],
+  ["CPU được lắp vào đâu trên mainboard?", "PCIe slot", "RAM slot", "CPU socket", "SATA port", "C"],
+  ["Khe PCIe x16 thường dùng để lắp thiết bị nào?", "RAM", "GPU", "SSD", "CPU", "B"],
+  ["Thông số Socket CPU dùng để:", "xác định loại bo mạch chủ tương thích", "xác định loại RAM", "xác định dung lượng ổ cứng", "xác định card màn hình", "A"],
+  ["Để cài đặt phần mềm cần quyền:", "User", "Admin", "Guest", "Network", "B"],
+  ["Khe cắm RAM trên mainboard được gọi là gì?", "PCIe slot", "DIMM slot", "SATA port", "CPU socket", "B"],
+  ["Khi bật máy, BIOS phát ra 1 tiếng bíp ngắn, điều này thường có nghĩa là:", "Lỗi ổ cứng", "Lỗi RAM", "Hệ thống khởi động bình thường", "BIOS chưa update", "C"],
+  ["Máy bật nguồn nhưng không lên hình, nguyên nhân phổ biến nhất là:", "RAM lỏng", "HDD hỏng", "Chuột lỗi", "SSD lỗi", "A"],
+  ["Máy bật nhưng không nhận ổ cứng, nguyên nhân có thể là:", "SATA chưa cắm", "GPU lỗi", "RAM lỗi", "CPU lỗi", "A"],
+  ["Máy bật nhưng quạt quay mạnh, không lên hình:", "RAM lỗi", "SSD lỗi", "CPU lỗi", "PSU chưa cấp điện", "A"],
+  ["Máy bật nhưng tự khởi động lại liên tục, nguyên nhân có thể:", "PSU yếu", "Chuột lỗi", "HDD lỗi", "GPU lỗi", "A"],
+  ["Máy khởi động nhưng không nhận SSD NVM-E, nguyên nhân có thể:", "Thiếu RAM", "Lắp sai khe M.2", "CPU quá nóng", "Main hỏng", "B"],
+  ["Máy không khởi động hệ điều hành Windows sau khi lắp SSD mới. Nguyên nhân là gì?", "Chưa cài hệ điều hành", "Thiếu RAM", "GPU lỗi", "CPU lỗi", "A"],
+  ["Máy tính bấm nút nguồn nhưng không có tín hiệu gì (quạt không quay). Nguyên nhân có thể là:", "RAM lỗi", "PSU chưa cấp điện", "GPU lỗi", "SSD hỏng", "B"],
+  ["Nếu backup được lưu trên cùng ổ cứng với dữ liệu gốc, rủi ro chính là:", "Tốc độ chậm", "Mất dữ liệu khi ổ cứng hỏng", "Ổ cứng lỗi", "Không phục hồi lại được", "B"],
+  ["Nếu dây SATA tiếp xúc không tốt thì:", "HDD không nhận", "RAM lỗi", "Máy không lên hình", "Máy tính không khởi động", "A"],
+  ["Khi lắp RAM có tốc độ bus cao hơn mainboard hỗ trợ thì", "RAM chạy với tốc độ bus mà mainboard hỗ trợ.", "RAM chạy với tốc độ bus tối da của nó.", "RAM hỏng", "Main hỏng", "A"],
+  ["Nếu mainboard không hỗ trợ NVMe:", "Không nhận ổ", "Không nhận RAM", "Không nhận GPU", "SSD cháy", "A"],
+  ["Hiện tượng gì nếu bật máy tính không cắm RAM ?", "Máy không boot", "Máy chạy chậm", "Máy không khởi động được", "Máy không lên hình", "A"],
+  ["Nếu thiếu bộ phận tản nhiệt cho CPU thì?", "Máy chạy bình thường", "CPU quá nhiệt", "RAM hỏng", "SSD hỏng", "B"],
+  ["Sau khi lắp CPU nhưng máy tự tắt sau vài giây, nguyên nhân có thể là:", "Không cắm SSD", "CPU quá nóng", "Chuột lỗi", "Thiếu RAM", "B"],
+  ["Card đồ họa rời được cắm vào khe nào trên mainboard?", "PCI", "PCIe x16", "SATA", "M.2", "B"],
+  ["Chuẩn giao tiếp của ổ SSD NVMe là gì?", "SATA", "PCIe", "IDE", "USB", "B"],
+  ["Khi lắp NVMe cần:", "khe M.2", "khe PCI", "SATA", "RAM slot", "A"],
+  ["Mainboard chỉ hỗ trợ RAM 2666MHz nhưng lắp RAM 3200MHz:", "RAM chạy 2666MHz", "RAM cháy", "Máy không chạy", "RAM chạy 3200MHz", "A"],
+  ["Mainboard Micro‑ATX nhỏ hơn loại nào?", "ATX", "Mini‑ITX", "Nano‑ITX", "Flex‑ATX", "A"],
+  ["Mainboard Mini-ITX là loại thường dùng cho:", "Máy nhỏ gọn", "Server lớn", "Workstation", "Gaming tower", "A"],
+  ["Điều kiện để RAM chạy Dual Channel", "Thiết bị phải có ít nhất 2 thanh RAM, cùng loại, cùng bus và có dung lượng giống nhau.", "Thiết bị chỉ cần cắm 2 thanh RAM trở lên.", "Thiết bị phải có ít nhất 2 thanh RAM, cùng loại, cùng bus và không cần dung lượng giống nhau.", "Thiết bị chỉ cần cắm ít nhất 2 thanh RAM cùng bus.", "A"],
+  ["Nếu CPU socket khác mainboard:", "không lắp được", "chạy chậm", "không chạy được", "RAM lỗi", "A"],
+  ["Sử dụng 2 thanh RAM cùng loại, khác bus nhưng khi lắp đặt vào bo mạch chủ thì:", "chạy theo bus thấp hơn", "chạy bus cao hơn", "không nhận RAM", "chạy bus bằng trung bình của 2 RAM", "A"],
+  ["Ổ SSD nhanh hơn HDD chủ yếu vì lý do nào?", "Không có bộ nhớ", "Không có bộ phận cơ học", "Không cần điện", "Không cần mainboard", "B"],
+  ["Ổ SSD NVMe được cắm vào khe nào?", "SATA", "PCIe", "M.2", "IDE", "C"],
+  ["Hai thanh RAM cùng loại DDR3 nhưng có bus là 1333MHz và 1600MHz thì khi cắm:", "Không chạy được", "Chạy ở 2666 MHz", "Hỏng RAM", "Không nhận RAM", "B"],
+  ["RAM bus cao hơn thường mang lại lợi ích gì?", "Tăng tốc độ truyền dữ liệu", "Giảm dung lượng", "Giảm điện áp", "Giảm nhiệt", "A"],
+  ["SATA III có tốc độ tối đa lý thuyết bao nhiêu?", "300 MB/s", "600 MB/s", "1 GB/s", "6 GB/s", "B"],
+  ["Socket AM4 dùng cho CPU hãng nào?", "Intel", "AMD", "Apple", "Qualcomm", "B"],
+  ["Thông số Dual Channel RAM giúp:", "tăng dung lượng ổ cứng", "tăng số nhân CPU", "tăng băng thông truy cập bộ nhớ", "tăng dung lượng cache", "C"],
+  ["Thông tin “Intel® Core™ i9-8950HK, 4.80 GHz, 12 MB Intel® Smart Cache” mô tả:", "Bộ nhớ cache L1 là 12 MB", "Bộ nhớ cache L2 là 12 MB", "Bộ nhớ cache L3 là 12 MB", "Bộ nhớ cache L1+L2+L3 là 12 MB", "C"],
+  ["Thông tin “Intel® Core™ i9-8950HK, 4.80 GHz, 12 MB Intel® Smart Cache” mô tả:", "thế hệ thứ 8", "thế hệ thứ 9", "thế hệ thứ 12", "CPU có 9 nhân", "A"],
+  ["Khi cài phần mềm Office xuất hiện thông báo product key required.", "Đã có bản quyền", "Không đúng key bản quyền", "Cần kích hoạt bản quyền", "Office bị lỗi", "C"],
+  ["Khi cài phần mềm xuất hiện thông báo missing DLL. Nguyên nhân:", "Chưa có bản quyền", "Chưa cài driver", "Thiếu thư viện hệ thống", "Thiếu driver", "C"],
+  ["Máy tính báo “Disk 100% usage” trong Task Manager. Nguyên nhân có thể là:", "RAM quá lớn", "Driver USB chưa cài hoặc bị lỗi", "Ổ cứng hoạt động quá tải", "Driver mạng lỗi", "C"],
+  ["Nếu hệ điều hành Windows lỗi, phương pháp phục hồi nhanh nhất là:", "Restore từng file", "Restore System Image", "Reinstall Windows", "Format ổ cứng", "B"],
+  ["Nếu hệ điều hành Windows lỗi nhưng có System Image, cần:", "Cài lại hệ điều hành", "Backup system image", "restore system image", "Format ổ cứng và cài Windows mới", "C"],
+  ["Phần mềm nào thường dùng để backup hệ điều hành Windows?", "Disk Cleanup", "Acronis True Image", "Device Manager", "Task Manager", "B"],
+  ["Sau khi cài driver mới, Windows bị màn hình xanh. Giải pháp tốt nhất:", "Thay SSD", "Rollback driver", "Format ổ cứng", "Cài Windows mới", "B"],
+  ["Thiết bị lưu trữ nào phù hợp nhất để backup dài hạn?", "USB", "RAM", "HDD", "Cache", "C"],
+  ["Trong Hệ điều hành Windows, công cụ nào dùng để tạo bản sao toàn bộ hệ thống?", "Disk Cleanup", "System Image Backup", "Device Manager", "Task Manager", "B"],
+  ["Hệ điều hành Windows báo lỗi “Low Disk Space”. Điều này nghĩa là:", "Ổ cứng gần đầy", "Không nhận ổ cứng", "Lỗi ổ cứng", "CPU gần đầy", "A"],
+  ["Hệ điều hành Windows báo lỗi “Windows cannot connect to this network”. Nguyên nhân có thể là:", "Giao tiếp mạng lỗi", "Quá nhiệt CPU hoặc lỗi phần cứng", "RAM gần đầy", "Không có quyền Administrator", "A"],
+  ["Khe M.2 trên mainboard thường dùng để lắp linh kiện nào?", "RAM", "SSD NVMe", "GPU", "CPU", "B"],
+  ["Lắp SSD NVMe vào khe SATA:", "Không lắp được", "Chạy chậm", "Chạy bình thường", "Không nhận RAM", "A"],
+  ["RAM DDR4 không thể lắp vào khe DDR5 vì lý do chính nào?", "Khác dung lượng", "Khác vị trí rãnh", "Khác hãng", "Khác màu", "B"],
+  ["BIOS không nhận SSD NVMe. Nguyên nhân có thể:", "mainboard không hỗ trợ NVMe", "CPU lỗi", "quên cắm dây HDMI vào GPU", "chưa cắm dây CPU fan", "A"],
+  ["Phần mềm ứng dụng chạy chậm, nguyên nhân có thể là:", "RAM quá nhiều", "SSD lớn", "CPU yếu", "Chưa tạo phân vùng", "C"],
+  ["Máy bấm nút nguồn nhưng không có tín hiệu gì, quạt không quay. Nguyên nhân có thể là:", "RAM hỏng", "PSU chưa cấp điện", "SSD lỗi", "GPU lỗi", "B"],
+  ["Khi bật máy tính lên bíp liên tục. Nguyên nhân thường là:", "RAM lỗi", "SSD lỗi", "HDD lỗi", "GPU lỗi", "A"],
+  ["Máy tính bật lên tự tắt sau 5 giây. Nguyên nhân có thể:", "CPU quá nhiệt", "SSD lỗi", "RAM lớn", "GPU yếu", "A"],
+  ["Máy tính bật nguồn, quạt quay nhưng không lên hình. Nguyên nhân phổ biến nhất:", "RAM lỏng", "SSD lỗi", "HDD lỗi", "PSU chưa cấp điện", "A"],
+  ["Máy tính bật nhưng BIOS không nhận CPU. Nguyên nhân có thể:", "BIOS chưa update", "SSD lỗi", "RAM lỗi", "Dây power case cắm sai", "A"],
+  ["Máy tính bật nhưng quạt CPU không quay. Nguyên nhân có thể là:", "Chưa cắm dây CPU fan", "Dây power case cắm sai", "PSU không cấp điện", "RAM lỗi", "A"],
+  ["Máy tính bị treo tạm thời khi mở nhiều ứng dụng. Nguyên nhân có thể?", "Thiếu RAM", "SSD lỗi", "GPU lỗi", "PSU yếu", "A"],
+  ["Máy tính boot nhưng không vào hệ điều hành Windows, lỗi là?", "SSD chưa cài hệ điều hành", "GPU lỗi", "RAM lỗi", "RAM không tương thích", "A"],
+  ["Máy tính boot vào BIOS liên tục. Nguyên nhân có thể là?", "BIOS chưa update", "Quên cắm dây HDMI vào GPU", "Không có ổ boot", "CPU lỗi", "C"],
+  ["Máy chạy chậm dù CPU mạnh, nguyên nhân có thể:", "GPU mạnh", "RAM lớn", "PSU mạnh", "HDD thay vì SSD", "D"],
+  ["Máy chạy rất chậm dù CPU mạnh, nguyên nhân có thể:", "Đang dùng HDD", "GPU yếu", "RAM lỗi", "PSU mạnh", "A"],
+  ["Máy tính treo hoặc tắt khi sử dụng phần mềm xử lý đồ hoạ. Nguyên nhân:", "RAM yếu", "SSD nhỏ", "PSU yếu", "Dùng HDD", "C"],
+  ["Máy tính không lưu được thời gian BIOS sau khi tắt máy, nguyên nhân thường là:", "Lỗi ổ cứng hoặc đầy dữ liệu", "Pin CMOS hết", "Lỗi driver", "Nguồn không đủ công suất", "B"],
+  ["Nếu CPU quá nóng, nguyên nhân thường là?", "Thiếu keo tản nhiệt", "RAM lỗi", "SSD lỗi", "GPU lỗi", "A"],
+  ["Nếu CPU quá nóng, thiết bị nào cần kiểm tra?", "Quạt CPU", "RAM", "VGA", "Nguồn", "A"],
+  ["Nếu máy quá nóng khi chạy nhiều ứng dụng:", "tản nhiệt kém", "RAM nhỏ", "SSD nhỏ", "PSU mạnh", "A"],
+  ["RAM bus 3200 MHz lắp vào main hỗ trợ 2666 MHz. Ram sẽ nhận:", "2666 MHz", "3200 MHz", "(2666 + 3200) MHz", "(2666 + 3200)/2 MHz", "A"],
+  ["SSD SATA lắp vào nhưng không xuất hiện ổ đĩa trong hệ điều hành Windows. Nguyên nhân:", "CPU lỗi", "chưa tạo phân vùng", "mainboard không hỗ trợ NVMe", "BIOS chưa update", "B"],
+  ["USB không hoạt động sau khi lắp main mới:", "Thiếu driver chipset", "RAM lỗi", "SSD lỗi", "CPU lỗi", "A"],
+  ["Windows không nhận chính xác thiết bị GPU. Nguyên nhân:", "Chưa cài driver", "RAM lỗi", "SSD lỗi", "CPU lỗi", "A"],
+  ["GPU rời cần cấp thêm nguồn từ đâu?", "PSU qua cáp PCIe", "RAM slot", "SATA cable", "USB port", "A"],
+  ["Khi lắp RAM sai khe trên mainboard hỗ trợ dual channel thì điều gì xảy ra?", "Không chạy dual channel", "Không lên nguồn", "Hỏng RAM", "Cháy main", "A"],
+  ["Lắp CPU Intel Gen 12 cần loại socket nào?", "LGA1151", "LGA1200", "LGA1700", "AM4", "C"],
+  ["Máy tính bật nguồn nhưng tắt ngay sau vài giây, nguyên nhân có thể là:", "Nguồn không đủ công suất", "Lỗi ổ cứng hoặc đầy dữ liệu", "RAM yếu", "Cổng USB hỏng", "A"],
+  ["Ổ HDD 7200RPM nhanh hơn 5400RPM vì lý do gì?", "Đĩa quay nhanh hơn", "Dung lượng lớn hơn", "Có RAM", "Có GPU", "A"],
+  ["Máy tính hiển thị lỗi “Operating System Not Found”. Nguyên nhân:", "Không có quyền Administrator", "Ổ cứng không có hệ điều hành", "Windows chưa kích hoạt", "Sửa lỗi hệ thống hoặc driver", "B"],
+  ["Máy tính khởi động nhưng dừng ở màn hình “Boot Device Not Found”. Nguyên nhân phổ biến là:", "Windows chưa kích hoạt", "BIOS không nhận ổ cứng hoặc sai thứ tự boot", "Sai key bản quyền", "Thiếu driver chipset", "B"],
+  ["Hệ điều hành Windows hiển thị thông báo “Access Denied” khi cài phần mềm. Nguyên nhân:", "Thông báo RAM đầy", "Không có quyền Administrator", "Sai key bản quyền", "Thông báo ổ cứng đầy", "B"],
+  ["CPU quá nhiệt thường do nguyên nhân nào?", "Thiếu keo tản nhiệt", "Thiếu RAM", "Ổ cứng chậm", "Thiếu chuột", "A"],
+  ["Lắp SSD NVMe nhưng BIOS không nhận. Nguyên nhân có thể là gì?", "Main không hỗ trợ NVMe", "RAM lỗi", "GPU yếu", "Màn hình hỏng", "A"],
+  ["Máy bật nhưng không lên hình, nguyên nhân phổ biến nhất khi lắp ráp?", "RAM lỏng", "Chuột lỗi", "Bàn phím lỗi", "Loa lỗi", "A"],
+  ["Nếu PSU công suất quá thấp có thể gây ra hiện tượng gì?", "Máy tắt đột ngột", "RAM tăng dung lượng", "SSD nhanh hơn", "GPU mạnh hơn", "A"],
+  ["Máy phát 1 tiếng bíp dài + 2 tiếng bíp ngắn, thường báo lỗi:", "Lỗi ổ cứng", "Lỗi RAM", "Lỗi VGA", "Lỗi nguồn", "C"],
+  ["Máy tính bật nguồn nhưng không nghe tiếng bíp POST, nguyên nhân có thể là:", "Không có Loa mainboard", "RAM hỏng", "Không có ổ cứng", "Không có VGA", "A"],
+  ["Máy tính bật nguồn nhưng tự khởi động lại liên tục, nguyên nhân phần cứng có thể là:", "Lỗi ổ cứng hoặc đầy dữ liệu", "RAM yếu", "Lỗi VGA", "Nguồn yếu hoặc không ổn định", "D"],
+  ["Máy tính phát ra \"tiếng bíp dài liên tục khi khởi động\", thường là lỗi gì?", "Lỗi ổ cứng", "Lỗi RAM", "Lỗi VGA", "Lỗi nguồn", "B"],
+  ["Máy Windows khởi động vào Safe Mode. Điều này thường dùng để:", "Nguồn PSU không ổn định", "Sửa lỗi hệ thống hoặc driver", "kiểm tra key bản quyền", "Sửa lỗi ổ cứng đầy", "B"]];
+// đề có sẵn, ai mở web cũng chọn được (cùng nội dung với file Excel mẫu)
+const SAMPLE_BANK = { id: 'sample_congnghe', name: 'test công nghệ', builtin: true,
+  data: SAMPLE_ROWS.slice(1).map(r => ({ q: r[0], o: r.slice(1, 5), a: 'ABCD'.indexOf(r[5]), fx: autoFx(r.slice(1, 5)) })) };
+const allBanks = () => [...loadBanks(), SAMPLE_BANK];
 function sigOf(data){ let h = 0; const t = data.map(d => d.q).join('|'); for (let k = 0; k < t.length; k++) h = (h * 31 + t.charCodeAt(k)) >>> 0; return h.toString(36); }
 function applyBank(b){
   BANK = b;
@@ -2354,6 +2880,7 @@ function applyBank(b){
 }
 function buildBanks(){
   const box = $('bklist'); box.innerHTML = '';
+  if (typeof libFill === 'function') libFill();
   const all = allBanks();
   if (!all.length){ const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Chưa có bộ đề nào. Bấm nút bên dưới để thêm bộ đề đầu tiên.'; box.appendChild(p); }
   all.forEach(b => {
@@ -2364,8 +2891,9 @@ function buildBanks(){
     const row = document.createElement('div'); row.className = 'bkrow';
     const mkBtn = (txt, cls, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = txt; if (cls) x.className = cls; x.onclick = fn; row.appendChild(x); return x; };
     if (!BANK || b.id !== BANK.id) mkBtn('Dùng bộ đề này', '', () => { applyBank(b); show('start'); });
-    {
+    if (!b.builtin) {
       mkBtn('Sửa', 'alt', () => openEditor(b));
+      mkBtn('☁️ Đăng lên thư viện', 'alt', () => libUpForm(b));
       let arm = null;
       const del = mkBtn('Xoá', 'del', () => {
         if (!arm){ del.textContent = 'Bấm lần nữa để xoá'; arm = setTimeout(() => { arm = null; del.textContent = 'Xoá'; }, 3500); return; }
@@ -2389,7 +2917,7 @@ function openEditor(bank){
   $('edName').value = bank ? bank.name : '';
   $('edShuf').checked = bank ? bank.shuffle !== false : true;
   edQs = bank ? bank.data.map(d => ({ k: ++edUid, q: d.q, o: d.o.slice(), a: d.a, fx: !!d.fx, warn: [] })) : [blankQ()];
-  { const c = bank ? cardCfg(bank) : { n: 3, w: {} }; const w = {}; CARDS.forEach(x => { w[x.id] = bank ? (c.w[x.id] || 0) : 1; }); edCards = { n: c.n, w: w }; }
+  { const c = cardCfg(bank || {}); const w = {}; CARDS.forEach(x => { w[x.id] = c.w[x.id] || 0; }); edCards = { n: c.n, w: w }; }
   $('edCardsBox').open = false;
   setMsg('', ''); renderEd(); renderEdCards(); show('edit');
 }
@@ -2530,16 +3058,12 @@ buildModes();
   if (!btn) return;
   btn.addEventListener('click', () => {
     if (!window.XLSX){ const t = btn.textContent; btn.textContent = 'Chưa tải được thư viện Excel, kiểm tra mạng rồi thử lại'; setTimeout(() => { btn.textContent = t; }, 3500); return; }
-    const rows = [
-      ['Câu hỏi','Đáp án A','Đáp án B','Đáp án C','Đáp án D','Đáp án đúng'],
-      ['RAM là viết tắt của?','Random Access Memory','Read Access Memory','Run All Memory','Real Active Memory','A'],
-      ['Thiết bị nào xử lý đồ họa?','HDD','PSU','GPU','RAM','C']
-    ];
+    const rows = SAMPLE_ROWS;
     const ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = [{wch:50},{wch:28},{wch:28},{wch:28},{wch:28},{wch:14}];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'De');
-    XLSX.writeFile(wb, 'mau-bo-de.xlsx');
+    XLSX.writeFile(wb, 'test-cong-nghe.xlsx');
   });
 })();
 
@@ -2558,6 +3082,7 @@ buildModes();
     mt.setAttribute('aria-pressed', off ? 'true' : 'false');
     mt.setAttribute('aria-label', off ? 'Bật tiếng' : 'Tắt tiếng');
     if (master) master.gain.value = level();
+    window.appMuted = off; if (window.musicMute) window.musicMute(off);
   }
   function ac(){
     if (!ctx){
@@ -2604,6 +3129,13 @@ buildModes();
       [.9, 1.12, 1.9, 2.12].forEach(q => tone(60, q, .22, 'sine', .3, 40, .01));
     },
     crimsonend(){ [0, .07, .17].forEach((q, n) => tick(q, 1600 + n * 600, 2.2, .8)); tone(300, 0, .4, 'sawtooth', .05, 60); tone(90, 0, .5, 'sine', .2, 40, .02); },
+    phoenix(){
+      tone(90, 0, .9, 'sine', .2, 55, .3); tone(200, .85, 1.3, 'sawtooth', .05, 900, 1);
+      tone(50, 2.25, 1.2, 'sine', .4, 30, .01);
+      [0, 14, 31].forEach(d => { tone(900 + d, 2.35, .35, 'sawtooth', .09, 2300 + d * 3, .05); tone(2300 + d * 3, 2.68, 1.1, 'sawtooth', .08, 1100 + d, .03); });
+      for (let j = 0; j < 22; j++) tick(2.35 + j * .06, 2600 + (j % 3) * 500, 1.4 * (1 - j / 24), 1.2);
+    },
+    sac(){ tone(70, 0, 3.6, 'sawtooth', .05, 160, 2.8); for (let j = 0; j < 60; j++) tick(3.6 * Math.sqrt(j / 60), 900 + Math.random() * 2600, .5 + Math.random(), 1); },
     zawarudo(){ const k = 1 / 1.5; tone(70, 0, .5 * k, 'sine', .35, 40, .02 * k); tone(300, 0, .6 * k, 'triangle', .08, 900); tone(180, .2 * k, 2.6 * k, 'sawtooth', .045, 1500, .9 * k); [.9, 1.35, 1.8, 2.25].forEach((q, n) => tick(q * k, n % 2 ? 1500 : 2200, 2.4, .7)); tone(48, 3 * k, 1.2 * k, 'sine', .42, 28, .01); tick(3 * k, 500, 3, .6); },
     zaresume(){ tone(180, 0, .5, 'sine', .15, 900, .05); tick(.1, 1800, 2.2, 1); tick(.4, 2400, 2.2, 1); },
     pop(){ tone(640, 0, .09, 'sine', .15, 960); tone(1280, .04, .06, 'triangle', .06); },
@@ -2658,6 +3190,281 @@ buildModes();
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest(FXSEL); if (b && b.id === 'go' && !b.disabled) playSfx('start');
   });
+})();
+</script>
+<script>
+/* ===== THƯ VIỆN ĐỀ ONLINE (Firebase) ===== */
+// Dán 2 giá trị lấy từ firebaseConfig của project vào đây:
+const FB = { apiKey: '', projectId: '' };
+const LB_KEY = 'ontn_lib_user';
+let lbUser = null; try { lbUser = JSON.parse(localStorage.getItem(LB_KEY)); } catch (e) {}
+const lbSay = t => { $('lbMsg').textContent = t; };
+const lbNorm = v => v.trim().toLowerCase();
+const lbOk = v => /^[a-z0-9_-]{3,20}$/.test(v);
+const lbDoc = id => 'https://firestore.googleapis.com/v1/projects/' + FB.projectId + '/databases/(default)/documents/decks/' + id + '?key=' + FB.apiKey;
+function lbReady(say = lbSay){ if (FB.apiKey && FB.projectId) return true; say('Thư viện chưa bật: cần dán cấu hình Firebase vào file.'); return false; }
+const lbAccSay = t => { $('lbAcc').textContent = t; };
+function lbShow(){
+  const on = !!lbUser;
+  $('lbUser').hidden = $('lbPass').hidden = $('lbIn').hidden = $('lbReg').hidden = on; $('lbOut').hidden = !on;
+  lbAccSay(on ? 'Đang đăng nhập: ' + lbUser.name : '');
+  $('lbWho').textContent = on ? 'Tên tài khoản: ' + lbUser.name : 'Chưa đăng nhập. Vào ⚙️ → Tài khoản để đăng nhập.';
+}
+function lbKeep(u){ lbUser = u; try { u ? localStorage.setItem(LB_KEY, JSON.stringify(u)) : localStorage.removeItem(LB_KEY); } catch (e) {} lbShow(); }
+async function lbAuth(action){
+  if (!lbReady(lbAccSay)) return;
+  const name = lbNorm($('lbUser').value), password = $('lbPass').value;
+  if (!lbOk(name) || password.length < 6){ lbAccSay('Tên 3–20 ký tự (a-z, số, _ -), mật khẩu từ 6 ký tự.'); return; }
+  try {
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:' + action + '?key=' + FB.apiKey, { method: 'POST', body: JSON.stringify({ email: name + '@ondinh.app', password, returnSecureToken: true }) });
+    const j = await r.json();
+    if (!r.ok){ lbAccSay(/EMAIL_EXISTS/.test(j.error.message) ? 'Tên này đã có người dùng.' : 'Không được: sai tên, mật khẩu hoặc cấu hình.'); return; }
+    $('lbPass').value = ''; lbKeep({ name, uid: j.localId, refresh: j.refreshToken });
+  } catch (e) { lbAccSay('Không kết nối được, kiểm tra mạng.'); }
+}
+async function lbToken(){
+  const r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + FB.apiKey, { method: 'POST', body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: lbUser.refresh }) });
+  if (!r.ok) throw 0;
+  return (await r.json()).id_token;
+}
+function libFill(pick){
+  const sel = $('lbDeck'), keep = pick || sel.value; sel.innerHTML = '';
+  loadBanks().forEach(b => sel.add(new Option(b.name, b.id)));
+  if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+}
+function libUpForm(b){ libFill(b.id); $('lbNew').scrollIntoView({ block: 'center' }); $('lbNew').focus({ preventScroll: true }); }
+$('lbUp').onclick = async () => {
+  if (!lbReady()) return;
+  if (!lbUser){ lbSay('Hãy đăng nhập ở ⚙️ → Tài khoản trước khi đăng.'); return; }
+  const b = loadBanks().find(x => x.id === $('lbDeck').value), code = lbNorm($('lbNew').value);
+  if (!b){ lbSay('Chưa có bộ đề nào để đăng.'); return; }
+  if (!lbOk(code)){ lbSay('Mã đề 3–20 ký tự: a-z, số, _ -'); return; }
+  $('lbUp').disabled = true; lbSay('Đang đăng…');
+  try {
+    const v = x => ({ stringValue: x });
+    const r = await fetch(lbDoc(lbUser.name + '__' + code), { method: 'PATCH', headers: { Authorization: 'Bearer ' + await lbToken() },
+      body: JSON.stringify({ fields: { uid: v(lbUser.uid), nameKey: v(lbUser.name), code: v(code), bank: v(JSON.stringify({ name: b.name, shuffle: b.shuffle !== false, cards: b.cards, data: b.data })) } }) });
+    lbSay(r.ok ? 'Đã đăng. Gửi bạn bè: tên "' + lbUser.name + '", mã "' + code + '".' : 'Đăng không được (đề quá lớn hoặc chưa đặt luật Firebase).');
+  } catch (e) { lbSay('Đăng không được, hãy thử đăng nhập lại.'); }
+  $('lbUp').disabled = false;
+};
+$('lbGet').onclick = async () => {
+  if (!lbReady()) return;
+  const name = lbNorm($('lbName').value), code = lbNorm($('lbCode').value);
+  if (!lbOk(name) || !lbOk(code)){ lbSay('Hãy điền đúng tên người đăng và mã đề.'); return; }
+  lbSay('Đang tìm…');
+  try {
+    const r = await fetch(lbDoc(name + '__' + code));
+    if (!r.ok){ lbSay(r.status === 404 ? 'Không tìm thấy đề này.' : 'Không lấy được đề.'); return; }
+    const got = JSON.parse((await r.json()).fields.bank.stringValue);
+    const id = 'lib_' + name + '__' + code, list = loadBanks().filter(x => x.id !== id);
+    list.push({ id, name: String(got.name) + ' (' + name + ')', shuffle: got.shuffle, cards: got.cards, data: got.data });
+    if (!saveBanks(list)){ lbSay('Không lưu được vào máy.'); return; }
+    buildBanks(); lbSay('Đã lấy về máy, xem trong danh sách bộ đề phía trên.');
+  } catch (e) { lbSay('Không lấy được đề, kiểm tra mạng.'); }
+};
+$('lbIn').onclick = () => lbAuth('signInWithPassword');
+$('lbReg').onclick = () => lbAuth('signUp');
+$('lbOut').onclick = () => { lbKeep(null); lbAccSay('Đã đăng xuất.'); };
+lbShow();
+</script>
+<script>
+(function(){
+  const KEY = 'ontn_mtheme', btns = document.querySelectorAll('#mtheme button');
+  function set(m){
+    if (m !== 'light' && m !== 'dark') return;
+    document.documentElement.dataset.mtheme = m;
+    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m));
+    try { localStorage.setItem(KEY, m); } catch (e) {}
+  }
+  btns.forEach(b => b.onclick = () => set(b.dataset.m));
+  try { set(localStorage.getItem(KEY)); } catch (e) {}
+})();
+</script>
+<script>
+(() => {   // âm thanh do người dùng tự thêm (10 ô), lưu trong trình duyệt
+  const $ = id => document.getElementById(id), N = 10;
+  // phát bằng Web Audio (giống tiếng hiệu ứng của game): không cần nạp file qua đường dẫn
+  const au = (() => {
+    let ctx = null, gain = null, src = null, buf = null, blob = null, tok = 0, t0 = 0, at = 0, vol = 1;
+    function startSrc(my){
+      if (src){ src.onended = null; src.stop(); }
+      src = ctx.createBufferSource(); src.buffer = buf; src.connect(gain);
+      src.onended = () => { if (my === tok){ src = null; at = 0; me.paused = true; me.onended(); } };
+      t0 = ctx.currentTime - at; src.start(0, at);
+    }
+    const me = {
+      paused: true,
+      get volume(){ return vol; }, set volume(v){ vol = +v; if (gain) gain.gain.value = window.appMuted ? 0 : vol; },
+      mute(){ me.volume = vol; },
+      get duration(){ return buf ? buf.duration : 0; },
+      get time(){ return (me.paused || !buf || !src) ? at : Math.min(buf.duration, (ctx.currentTime - t0) % buf.duration); },
+      seek(t){ at = Math.max(0, Math.min(t, buf ? buf.duration - .05 : t)); if (!me.paused && buf) startSrc(tok); },
+      set(b){ me.pause(); blob = b; buf = null; at = 0; },
+      async play(){
+        if (!blob) return;
+        if (!ctx){ ctx = new (window.AudioContext || window.webkitAudioContext)(); gain = ctx.createGain(); gain.gain.value = window.appMuted ? 0 : vol; gain.connect(ctx.destination); }
+        ctx.resume();
+        const my = ++tok; me.paused = false; me.onplay();
+        try {
+          if (!buf){
+            const data = await blob.arrayBuffer();
+            const out = await new Promise((ok, no) => ctx.decodeAudioData(data, ok, no));
+            if (my !== tok) return;
+            buf = out;
+          }
+        } catch (e) { if (my === tok){ me.paused = true; me.onpause(); } throw e; }
+        startSrc(my);
+      },
+      pause(){
+        tok++;
+        if (src){ at = (ctx.currentTime - t0) % buf.duration; src.onended = null; src.stop(); src = null; }
+        if (!me.paused){ me.paused = true; me.onpause(); }
+      }
+    };
+    return me;
+  })();
+  let slots = Array(N).fill(null), cur = -1, db = null, target = 0, touched = false;
+  const mini = document.createElement('button'); mini.type = 'button'; mini.id = 'musMini'; mini.hidden = true; document.body.appendChild(mini);
+  const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : +v; } catch (e) { return d; } };
+  const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  au.volume = get('musVol', 80) / 100 || .8; $('musVol').value = au.volume * 100;
+  const syncVol = () => { const v = $('musVol').value; $('musVol').style.setProperty('--v', v + '%'); $('musVolV').textContent = v + '%'; };
+  syncVol();
+  const nextFrom = n => { for (let k = 1; k <= N; k++){ const x = (n + k) % N; if (slots[x]) return x; } return -1; };
+  const IC = {
+    play: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 2v12l10-6z"/></svg>',
+    pause: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 2h3.5v12H3.5zM9 2h3.5v12H9z"/></svg>',
+    eq: '<svg class="eq" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1.5" y="2" width="3.2" height="12" rx=".6"/><rect x="6.4" y="2" width="3.2" height="12" rx=".6"/><rect x="11.3" y="2" width="3.2" height="12" rx=".6"/></svg>'
+  };
+  const make = (cls, text, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'alt ' + cls; b.textContent = text; b.setAttribute('aria-label', label); b.onclick = fn; return b; };
+  function paint(){
+    const has = slots.some(Boolean), on = !au.paused;
+    mini.hidden = !has; mini.innerHTML = on ? IC.eq : IC.play;
+    $('musPlay').innerHTML = on ? IC.pause + '<span>Dừng</span>' : IC.play + '<span>Phát</span>';
+    $('musPlay').disabled = $('musNext').disabled = !has;
+    mini.setAttribute('aria-label', on ? 'Tạm dừng âm thanh' : 'Phát âm thanh');
+    $('musSlots').replaceChildren(...slots.map((x, n) => {
+      const d = document.createElement('div'); d.className = 'muslot' + (x ? (n === cur ? ' now' : '') : ' empty');
+      d.appendChild(make('pick', (n + 1) + '. ' + (x ? x.name : '+ Thêm'), x ? 'Phát ' + x.name : 'Thêm vào ô ' + (n + 1),
+        () => { if (x){ put('musOn', 1); load(n, true); } else { target = n; $('musFile').click(); } }));
+      if (x) d.appendChild(make('', '✕', 'Xoá ô ' + (n + 1), () => {
+        touched = true; const on = !au.paused; slots[n] = null; save();
+        if (n === cur) load(nextFrom(n), on); else paint();
+      }));
+      return d;
+    }));
+  }
+  const fail = () => { paint(); $('musPlay').textContent = '! Không đọc được file này'; };
+  function load(n, play){
+    cur = n; au.set(n >= 0 ? slots[n].file : null);
+    if (n >= 0 && play) au.play().catch(fail);
+    paint();
+  }
+  const save = () => { try { if (db) db.transaction('s', 'readwrite').objectStore('s').put(slots, 'list'); } catch (e) {} };
+  const toggle = () => {
+    if (au.paused){ put('musOn', 1); if (cur < 0) load(nextFrom(-1), true); else au.play().catch(fail); }
+    else { put('musOn', 0); au.pause(); }
+  };
+  $('musOpen').onclick = () => { const p = $('musPanel'); p.hidden = !p.hidden; $('musOpen').setAttribute('aria-expanded', !p.hidden); };
+  $('musPlay').onclick = mini.onclick = toggle;
+  $('musNext').onclick = () => load(nextFrom(cur), !au.paused);
+  $('musVol').oninput = e => { au.volume = e.target.value / 100; put('musVol', e.target.value); syncVol(); };
+  $('musFile').onchange = async e => {
+    const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+    touched = true;
+    // chép hẳn nội dung file vào bộ nhớ, để file gốc đổi chỗ hay hết quyền đọc vẫn phát được
+    const data = [];
+    for (const f of files.slice(0, N)){
+      const type = f.type && f.type.startsWith('audio/') ? f.type : /\.mp3$/i.test(f.name) ? 'audio/mpeg' : f.type;
+      try {
+        const buf = await f.arrayBuffer();
+        const mp4 = String.fromCharCode(...new Uint8Array(buf.slice(4, 8))) === 'ftyp';   // MP4/M4A bị đặt đuôi .mp3
+        data.push({ name: f.name.replace(/\.[^.]+$/, ''), file: new Blob([buf], { type: mp4 ? 'audio/mp4' : type }) });
+      } catch (err) {}
+    }
+    if (!data.length){ $('musPlay').textContent = '! Không đọc được file'; return; }
+    // file đầu vào ô vừa bấm, các file còn lại lấp những ô trống tiếp theo
+    let n = target;
+    data.forEach((item, k) => {
+      if (k) for (let m = 1; m <= N; m++){ const x = (n + m) % N; if (!slots[x]){ n = x; break; } if (m === N) return; }
+      if (k && slots[n]) return;
+      slots[n] = item;
+    });
+    save(); put('musOn', 1);
+    if (au.paused) load(target, true); else paint();
+  };
+  // thanh tiến trình: kéo / bấm để tua, phím ← → ±5 giây
+  const trk = $('musTrack');
+  const fmt = v => !isFinite(v) || v < 0 ? '--:--' : String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(Math.floor(v) % 60).padStart(2, '0');
+  let drag = null, raf = 0;
+  function tick(){
+    const d = au.duration, t = drag !== null ? drag * d : au.time, r = d ? Math.min(1, t / d) : 0;
+    trk.style.setProperty('--p', (r * 100) + '%');
+    trk.setAttribute('aria-valuenow', Math.round(r * 100)); trk.setAttribute('aria-valuetext', fmt(t) + ' / ' + fmt(d));
+    $('musT').textContent = fmt(d ? t : 0); $('musD').textContent = d ? fmt(d) : '--:--';
+    trk.classList.toggle('off', !d); trk.classList.toggle('live', !au.paused); trk.classList.toggle('drag', drag !== null);
+  }
+  const loop = () => { tick(); raf = (!au.paused && !$('musPanel').hidden) ? requestAnimationFrame(loop) : 0; };
+  const kick = () => { cancelAnimationFrame(raf); loop(); };
+  const ratio = e => { const b = trk.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)); };
+  trk.onpointerdown = e => { if (!au.duration) return; trk.setPointerCapture(e.pointerId); drag = ratio(e); kick(); };
+  trk.onpointermove = e => { if (drag !== null){ drag = ratio(e); tick(); } };
+  trk.onpointerup = () => { if (drag === null) return; const r = drag; drag = null; au.seek(r * au.duration); kick(); };
+  trk.onpointercancel = () => { drag = null; kick(); };
+  trk.onkeydown = e => {
+    const d = au.duration; if (!d) return; let t = au.time;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') t += 5; else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') t -= 5;
+    else if (e.key === 'Home') t = 0; else if (e.key === 'End') t = d; else return;
+    e.preventDefault(); au.seek(t); kick();
+  };
+  $('musOpen').addEventListener('click', kick);
+  const paint0 = paint; paint = function(){ paint0(); kick(); };
+  au.onplay = au.onpause = paint;
+  window.musicMute = () => au.mute();
+  au.onended = () => load(nextFrom(cur), true);   // 1 ô: phát lại, nhiều ô: luân phiên
+  paint();
+  try {
+    const r = indexedDB.open('ondinhcao-music', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('s');
+    r.onsuccess = () => {
+      db = r.result;
+      const q = db.transaction('s').objectStore('s').get('list');
+      q.onsuccess = () => {
+        if (touched || !q.result) return;
+        slots = Array.from({ length: N }, (_, n) => q.result[n] || null);
+        load(nextFrom(-1), false);
+        // trình duyệt chỉ cho phát sau khi người dùng bấm vào trang
+        if (cur >= 0 && get('musOn', 1)) addEventListener('pointerdown', e => { if (au.paused && !e.target.closest('#musPanel,#musMini,.bkrow')) au.play().catch(fail); }, { once: true });
+      };
+    };
+  } catch (e) {}
+})();
+</script>
+<script>
+(() => {   // Kho đồ: bật/tắt từng hiệu ứng thẻ
+  const KEY = 'ondinhcao-fxoff';
+  let off = {}; try { off = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  window.fxOff = off;
+  const FX = [['fifty','✂️ 50:50: nhát chém','sukunaCleave','Trảm Hư Không'],['slow','🐢 Làm chậm thời gian','slowFxStart','Dòng Chảy Ngưng Trệ'],['freeze','⏸️ Dừng thời gian','zwStart','Xung Động Cầu Vồng'],
+    ['phoenix','🔥 Phượng hoàng tái sinh','phxFxStart','Hỏa Phụng Niết Bàn'],['deny','🌀 Phủ nhận thực tại','kcStart','Ngân Hà Đỏ Thẫm'],['skip','⏭️ Bỏ qua: nhiễu sóng','tvFxStart','Nhiễu Sóng Lượng Tử'],
+    ['burn','🕯️ Đốt cháy thọ nguyên','burnFxStart','Thiêu Hủy Ngân Không'],['bang','💥 Đại bạo phát','bangFxStart','Vô Lượng Không Xứ'],['pact','🩸 Giao ước máu','pactFxStart','Huyết Lệ'],
+    ['guard','🛡️ Giáp công nghệ','guardFxStart','Công Nghệ Thép'],['sac','📜 Hiến tế: hợp đồng cháy','sacFxStart','Khế Ước Hỏa Thiêu'],['gold','⏳ Thời gian vàng','','Lưu Sa Hoàng Kim']];
+  FX.forEach(([id, , fn]) => {
+    const real = window[fn]; if (!real) return;
+    window[fn] = function(...a){
+      if (!off[id]) return real.apply(this, a);
+      if (id === 'fifty'){ a[0].disabled = true; a[0].classList.add('gone'); }   // vẫn phải loại đáp án
+    };
+  });
+  const el = document.createElement('div'); el.id = 'kho'; el.hidden = true;
+  el.innerHTML = '<div><button type="button" class="back">← Quay lại</button><h2>🎒 Kho đồ</h2><p class="hint">Chọn hiệu ứng bạn muốn thấy. Tắt hiệu ứng thì thẻ vẫn hoạt động như cũ.</p>'
+    + '<div class="grid">' + FX.map(([id, name, , skin]) => { const k = name.indexOf(' ');
+        return '<label><span class="ic" aria-hidden="true">' + name.slice(0, k) + '</span><span class="nm">' + skin + '<small>' + name.slice(k + 1).split(': ')[0] + '</small></span><input type="checkbox" role="switch" data-id="' + id + '"' + (off[id] ? '' : ' checked') + '></label>'; }).join('') + '</div></div>';
+  document.body.appendChild(el);
+  el.onchange = e => { off[e.target.dataset.id] = !e.target.checked; try { localStorage.setItem(KEY, JSON.stringify(off)); } catch (err) {} };
+  el.querySelector('.back').onclick = () => { el.hidden = true; };
+  document.getElementById('khoBtn').onclick = () => { el.hidden = false; };
 })();
 </script>
 </body>
