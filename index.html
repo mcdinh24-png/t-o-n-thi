@@ -364,7 +364,7 @@ textarea::-webkit-resizer{background:linear-gradient(135deg,transparent 55%,var(
 #tvFx canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated}
 #guardFx{position:fixed;inset:0;z-index:22;pointer-events:none;overflow:hidden}
 #guardFx canvas{position:absolute;left:0;top:0;width:100%;height:100%}
-html.burning .wrap > *{filter:url(#burnHeat)}
+html.burning .wrap > *,html.burning #kprev .kpw{filter:url(#burnHeat)}
 
 /* ===== Thời gian vàng: thanh đếm chuỗi vàng lấp lánh ===== */
 .speed.gold{background:rgba(255,190,40,.22);box-shadow:0 0 9px 1px rgba(255,200,50,.65)}
@@ -1845,7 +1845,7 @@ function kcGhost(x, y){
     an.onfinish = () => g.remove();
   } catch (e) { g.style.transform = base; setTimeout(() => g.remove(), 900); }
 }
-function kcStart(){
+function kcStart(pvMs){
   kcStop(); kcOn = true;
   { let lx = -999, ly = -999;
     kcMove = e => { if (e.pointerType === 'touch') return; const ddx = e.clientX - lx, ddy = e.clientY - ly; if (ddx * ddx + ddy * ddy < 169) return; lx = e.clientX; ly = e.clientY; kcGhost(e.clientX, e.clientY); };
@@ -1853,7 +1853,7 @@ function kcStart(){
   try { playSfx('crimson'); } catch (e) {}
   const reduce = zwReduce();
   /* ngân hà kéo dài đến khi đếm chuỗi của câu này hết (hoặc đã trả lời / sang câu khác); nếu đã trả lời sẵn thì chỉ chạy phần mở đầu */
-  const qi = i; let tEnd = answered ? 2.55 : null, endPlayed = false;
+  const qi = i; let tEnd = !pvMs && answered ? 2.55 : null, endPlayed = false;
   const mk = (tag, cls) => { const e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); document.body.appendChild(e); kcEls.push(e); return e; };
   const cv = mk('canvas', 'kc-gal'), edge = mk('div', 'kc-edge'), gl = mk('div', 'kc-gl');
   const bars = []; for (let k = 0; k < 8; k++){ const b = document.createElement('i'); gl.appendChild(b); bars.push(b); }
@@ -1867,7 +1867,7 @@ function kcStart(){
     if (!kcOn) return;
     if (quiz.hidden){ kcStop(); return; }
     const t = (performance.now() - t0) / 1000; fr++;
-    if (tEnd === null && t > 1.3 && (answered || i !== qi || (gnow() - qStart) > fastMs())) tEnd = t;
+    if (tEnd === null && (pvMs ? !!quiz.querySelector('.opt.ok,.opt.bad') : t > 1.3 && (answered || i !== qi || (gnow() - qStart) > fastMs()))) tEnd = t;
     if (tEnd !== null && t >= tEnd && !endPlayed){ endPlayed = true; try { playSfx('crimsonend'); } catch (e) {} }
     if (tEnd !== null && t > tEnd + (reduce ? .45 : .95)){ kcStop(); return; }
     const out = tEnd === null ? 1 : 1 - ease((t - tEnd) / (reduce ? .4 : .75));
@@ -3961,7 +3961,7 @@ lbShow();
     const q = document.getElementById('quiz'); if (q && swapped) q.className = 'card';
     document.querySelectorAll('.sk-fx').forEach(x => x.remove());
     pv.querySelectorAll('.opt').forEach(b => { b.disabled = false; b.className = 'opt'; });
-    const sp = pv.querySelector('.speed'); if (sp) sp.classList.remove('gold');
+    const sp = pv.querySelector('.speed'); if (sp){ sp.classList.remove('gold'); sp.firstElementChild.style.width = ''; }
     pv.querySelector('.msg').textContent = ''; pv.querySelector('.fxbar').textContent = ''; };
   const OPTS = ['Hà Nội', 'Huế', 'Đà Nẵng', 'TP. Hồ Chí Minh'];
   const run = () => { if (!cur) return; stopAll(); const [id, name, fn, skin] = cur, now = performance.now(), was = off[id]; off[id] = false;
@@ -3977,12 +3977,19 @@ lbShow();
       else if (id === 'skip') tvFxStart(1000);
       else if (id === 'dup') dupFxStart(10000);
       else if (id === 'invest') stockFxStart(15000);
+      else if (id === 'deny') kcStart(FAST_MS);
       else if (id === 'chain') tickFxStart(15000);
       else if (id === 'guard'){ glSave = guardLeft; guardLeft = 10; guardFxStart(true); const m = pv.querySelector('.msg'); m.textContent = '🛡️ Giáp đang bật: thử bấm một đáp án sai để xem vỡ khiên'; m.className = 'msg ok'; }
       else if (fn) window[fn]();
       if (!SND[id] && id !== 'dup' && id !== 'invest' && id !== 'chain') try { playSfx(({ freeze: 'zawarudo', phoenix: 'phoenix', sac: 'sac', fifty: 'slash', deny: 'crimson' })[id] || 'card'); } catch (e) {}
     } catch (e) { console.warn(e); }
     off[id] = was; };
+  /* phím tắt khi xem thử: Q kích hoạt, W đặt lại */
+  addEventListener('keydown', e => {
+    if (pv.hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const id = e.code === 'KeyQ' ? '#kpGo' : e.code === 'KeyW' ? '#kpReset' : '', b = id && pv.querySelector(id);
+    if (b){ e.preventDefault(); b.click(); }
+  });
   const closePv = () => { stopAll(); swap(false); pv.hidden = true; pv.innerHTML = ''; document.body.classList.remove('kp'); el.hidden = false; cur = null; };
   const openPv = id => { cur = FX.find(x => x[0] === id); const c = (typeof CARDS !== 'undefined' && CARDS.find(x => x.id === id)) || {};
     swap(false); const k = cur[1].indexOf(' ');
