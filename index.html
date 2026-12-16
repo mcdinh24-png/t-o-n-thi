@@ -295,7 +295,7 @@ textarea::-webkit-resizer{background:linear-gradient(135deg,transparent 55%,var(
 #edCards .crow:not(.on){opacity:.75}
 
 /* ===== Nút "Bắt đầu làm bài" + chuyển cảnh vào bài ===== */
-#go{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 62%,#8fb6ff));box-shadow:0 5px 16px rgba(29,95,209,.38);letter-spacing:.01em;transition:transform .2s cubic-bezier(.2,.8,.3,1.25),box-shadow .2s ease,filter .2s ease}
+#go{background:var(--accent);position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 62%,#8fb6ff));box-shadow:0 5px 16px rgba(29,95,209,.38);letter-spacing:.01em;transition:transform .2s cubic-bezier(.2,.8,.3,1.25),box-shadow .2s ease,filter .2s ease}
 #go::after{content:"";position:absolute;top:0;left:0;width:35%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-130%) skewX(-20deg);pointer-events:none}
 @keyframes goGlow{0%,100%{box-shadow:0 5px 16px rgba(29,95,209,.38)}50%{box-shadow:0 8px 28px rgba(29,95,209,.68)}}
 @keyframes sheenLoop{0%{transform:translateX(-130%) skewX(-20deg)}22%,100%{transform:translateX(330%) skewX(-20deg)}}
@@ -1710,6 +1710,15 @@ buildModes();
   rng.onchange = () => { ac(); SFX.ok(); };
   mt.onclick = () => { muted = !(muted || vol === 0); if (!muted && vol === 0) vol = 0.6; paint(); save(); ac(); if (!muted) SFX.ok(); };
   paint();
+
+  /* iOS/Safari: phải "mở khoá" âm thanh ngay trong lần chạm đầu tiên của người dùng */
+  function unlock(){
+    const c = ac(); if (!c) return;
+    try { const b = c.createBuffer(1, 1, 22050), n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(0); } catch (e) {}
+    if (c.state === 'running'){ ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'].forEach(t => document.removeEventListener(t, unlock, true)); }
+  }
+  ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'].forEach(t => document.addEventListener(t, unlock, true));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume(); });
 
   /* gắn âm thanh vào các sự kiện của app (không sửa code chính) */
   new MutationObserver(() => {
