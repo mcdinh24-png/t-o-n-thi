@@ -672,7 +672,6 @@ body.slow2on h1,body.slow2on p.sub{color:#e6f1ff;text-shadow:0 0 10px rgba(0,0,0
   <div class="counts" id="modes"></div>
   <p class="modehint" id="modehint"></p>
   <p class="hint" id="cardinfo" hidden style="margin:-6px 0 14px"></p>
-  <div id="fastRow" class="hint" hidden style="margin:-6px 0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>⏱ Thời gian đếm chuỗi (Thử thách):</span><input type="number" id="fastSec" min="1" max="60" step="0.5" value="5" inputmode="decimal" aria-label="Thời gian đếm chuỗi (giây)" style="width:72px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit"><span>giây</span><button type="button" id="fastReset" class="alt" style="width:auto;min-height:0;margin:0;padding:5px 10px;font-size:.85rem">Mặc định 5s</button></div>
   <strong>Chọn số câu muốn làm</strong>
   <div class="counts" id="counts"></div>
 </div>
@@ -700,6 +699,7 @@ body.slow2on h1,body.slow2on p.sub{color:#e6f1ff;text-shadow:0 0 10px rgba(0,0,0
 <section id="edit" class="card" hidden>
   <div class="bhead"><h2 id="edTitle">Thêm bộ đề mới</h2><button class="back" id="edBack" type="button">← Huỷ</button></div>
   <div class="field"><label class="lab" for="edName">Tên bộ đề</label><input type="text" id="edName" placeholder="Ví dụ: Tin học 10 – Chương 2" autocomplete="off"></div>
+  <div class="field"><label class="lab" for="edFast"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.3 1.4"/></svg>Thời gian đếm chuỗi (giây)</label><input type="number" id="edFast" min="1" max="60" step="0.5" value="5" inputmode="decimal" style="width:120px;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"><div class="ehint" style="margin:0">Mỗi lần trả lời đúng phải làm tiếp câu sau trong khoảng này để giữ chuỗi. Đề có câu dài thì tăng lên. Mặc định 5 giây, mỗi bộ đề có thời gian riêng.</div></div>
   <label class="chk" style="margin-bottom:14px"><input type="checkbox" id="edShuf" checked><span><b>Đảo vị trí đáp án</b> mỗi lần làm bài (bỏ chọn nếu muốn giữ đúng thứ tự A–D như đã nhập)</span></label>
   <details class="cardsbox" id="edCardsBox">
     <summary id="edCardSum">🎴 Thẻ hỗ trợ</summary>
@@ -913,8 +913,7 @@ function buildModes(){
     $('modes').appendChild(b);
   });
   $('go').disabled = !MODE; cardInfo();
-  { const fr = $('fastRow'); if (fr) fr.style.display = isCh() ? 'flex' : 'none'; initFastRow(); }
-  const h = $('modehint');
+    const h = $('modehint');
   h.className = 'modehint' + (MODE ? '' : ' need');
   h.textContent = MODE ? '' : 'Hãy chọn một chế độ để bắt đầu làm bài.';
 }
@@ -984,14 +983,6 @@ function setFast(sec, save){
   if (save){ try { if (FAST_MS === FAST_DEF) localStorage.removeItem(FAST_KEY); else localStorage.setItem(FAST_KEY, String(FAST_MS)); } catch (e) {} }
   document.querySelectorAll('.fastTxt').forEach(e => { e.textContent = String(v).replace('.', ','); });
   return v;
-}
-try { const f = parseFloat(localStorage.getItem(FAST_KEY)); if (f > 0) setFast(f / 1000, false); } catch (e) {}
-function initFastRow(){
-  const inp = $('fastSec'), rs = $('fastReset'); if (!inp) return;
-  inp.value = FAST_MS / 1000;
-  inp.oninput = () => { if (inp.value !== '' && parseFloat(inp.value) > 0) setFast(inp.value, true); };
-  inp.onchange = inp.onblur = () => { inp.value = setFast(inp.value, true); };
-  rs.onclick = () => { inp.value = setFast(FAST_DEF / 1000, true); };
 }
 let gT = 0, gLast = 0, slowUntil = 0, titUntil = 0, burnUntil = 0, freezeUntil = 0, revive = null, snap = null, skipped = 0, qUndo = null;
 const TIMED_MS = 15000;
@@ -3449,7 +3440,7 @@ const hidden = () => { try { return JSON.parse(localStorage.getItem(HID_KEY)) ||
 const allBanks = () => [...loadBanks(), ...[SAMPLE_BANK, LQ_BANK].filter(b => !hidden().includes(b.id))];
 function sigOf(data){ let h = 0; const t = data.map(d => d.q).join('|'); for (let k = 0; k < t.length; k++) h = (h * 31 + t.charCodeAt(k)) >>> 0; return h.toString(36); }
 function applyBank(b){
-  BANK = b;
+  BANK = b; setFast(b && b.fast > 0 ? b.fast : FAST_DEF / 1000, false);   // thời gian đếm chuỗi riêng của từng bộ đề
   $('hasbank').hidden = !b; $('nobank').hidden = !!b; $('recbtn').disabled = !b;
   if (!b){
     DATA = []; SIG = ''; RKEY = ''; SKEY = ''; IDX = new Map(); starred = new Set(); wcount = new Map(); mastered = new Set();
@@ -3522,6 +3513,7 @@ function openEditor(bank){
   $('edTitle').textContent = bank ? 'Sửa bộ đề' : 'Thêm bộ đề mới';
   $('edName').value = bank ? bank.name : '';
   $('edShuf').checked = bank ? bank.shuffle !== false : true;
+  $('edFast').value = bank && bank.fast > 0 ? bank.fast : FAST_DEF / 1000;
   edQs = bank ? bank.data.map(d => ({ k: ++edUid, q: d.q, o: d.o.slice(), a: d.a, fx: !!d.fx, warn: [] })) : [blankQ()];
   { const c = cardCfg(bank || {}); const w = {}; CARDS.forEach(x => { w[x.id] = c.w[x.id] || 0; }); edCards = { n: c.n, w: w }; }
   $('edCardsBox').open = false;
@@ -3651,7 +3643,8 @@ $('edSave').onclick = () => {
   const banks = loadBanks();
   const cw = {}; CARDS.forEach(c => { const v = Math.max(0, Math.floor(Number(edCards.w[c.id]) || 0)); if (v > 0) cw[c.id] = v; });
   const cards = { n: Math.max(0, Math.min(CARD_MAX, edCards.n | 0)), w: cw, v: CARD_SAVE_V };
-  const bank = { id: edId || ('b' + Date.now()), name: name, shuffle: $('edShuf').checked, cards: cards, data: data };
+  let fv = parseFloat(String($('edFast').value).replace(',', '.')); if (!isFinite(fv) || fv <= 0) fv = FAST_DEF / 1000; fv = Math.min(60, Math.max(1, Math.round(fv * 2) / 2));
+  const bank = { id: edId || ('b' + Date.now()), name: name, shuffle: $('edShuf').checked, fast: fv, cards: cards, data: data };
   const at = banks.findIndex(b => b.id === bank.id);
   if (at >= 0) banks[at] = bank; else banks.push(bank);
   if (!saveBanks(banks)){ setMsg('Không lưu được: trình duyệt đang chặn lưu dữ liệu (chế độ ẩn danh hoặc đã đầy bộ nhớ).', 'bad'); return; }
@@ -3863,7 +3856,7 @@ $('lbUp').onclick = async () => {
   try {
     const v = x => ({ stringValue: x });
     const r = await fetch(lbDoc(lbUser.name + '__' + code), { method: 'PATCH', headers: { Authorization: 'Bearer ' + await lbToken() },
-      body: JSON.stringify({ fields: { uid: v(lbUser.uid), nameKey: v(lbUser.name), code: v(code), bank: v(JSON.stringify({ name: b.name, shuffle: b.shuffle !== false, cards: b.cards, data: b.data })) } }) });
+      body: JSON.stringify({ fields: { uid: v(lbUser.uid), nameKey: v(lbUser.name), code: v(code), bank: v(JSON.stringify({ name: b.name, shuffle: b.shuffle !== false, fast: b.fast, cards: b.cards, data: b.data })) } }) });
     lbSay(r.ok ? 'Đã đăng. Gửi bạn bè: tên "' + lbUser.name + '", mã "' + code + '".' : 'Đăng không được (đề quá lớn hoặc chưa đặt luật Firebase).');
   } catch (e) { lbSay('Đăng không được, hãy thử đăng nhập lại.'); }
   $('lbUp').disabled = false;
@@ -3878,7 +3871,7 @@ $('lbGet').onclick = async () => {
     if (!r.ok){ lbSay(r.status === 404 ? 'Không tìm thấy đề này.' : 'Không lấy được đề.'); return; }
     const got = JSON.parse((await r.json()).fields.bank.stringValue);
     const id = 'lib_' + name + '__' + code, list = loadBanks().filter(x => x.id !== id);
-    list.push({ id, name: String(got.name) + ' (' + name + ')', shuffle: got.shuffle, cards: got.cards, data: got.data });
+    list.push({ id, name: String(got.name) + ' (' + name + ')', shuffle: got.shuffle, fast: got.fast, cards: got.cards, data: got.data });
     if (!saveBanks(list)){ lbSay('Không lưu được vào máy.'); return; }
     buildBanks(); lbSay('Đã lấy về máy, xem trong danh sách bộ đề phía trên.');
   } catch (e) { lbSay('Không lấy được đề, kiểm tra mạng.'); }
