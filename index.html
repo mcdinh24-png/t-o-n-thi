@@ -494,10 +494,6 @@ html:root[data-mtheme="dark"]{color-scheme:dark;--bg:#000;--card:#121212;--ink:#
 #bgPrevBox:active{cursor:grabbing}
 #bgPrevBox:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #bgPrevIn{position:absolute;inset:0;pointer-events:none}
-#bgPrevIn::after{content:"";position:absolute;inset:0;background:#000;opacity:0}
-body.nodim #bgPrevIn::after{opacity:0!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #bgPrevIn::after{opacity:.35}}
-:root[data-theme="dark"] #bgPrevIn::after{opacity:.35}
 #bgPrevTip{margin:8px 0 0;text-align:center;font:600 .72rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mute)}
 #idleNow{margin-left:auto!important}
 .bkrow>#bgPick,.bkrow>#musOpen{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px}
@@ -592,17 +588,13 @@ body.kp .wrap,body.kp .sfx{visibility:hidden}
 
 /* 🖼️ Hình nền tự chọn từ máy */
 #appBg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none}
-#appBg::after{content:"";position:absolute;inset:0;background:#000;opacity:0}
-body.nodim #appBg::after{opacity:0!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #appBg::after{opacity:.35}}
-:root[data-theme="dark"] #appBg::after{opacity:.35}
-/* có hình nền: các khung trong mờ + nhòe hậu cảnh để vẫn đọc rõ chữ */
-body.hasbg :where(.card,.side,.sfx-pop,.bhead){background:color-mix(in srgb,var(--card) 60%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1)}
-body.hasbg :where(.opt,.cnt,.curbank,.ri,.choice,.bi,.ecard,.rcard,.tcard,.timeinfo div,details.cardsbox,details.guide,details.spbox){background:color-mix(in srgb,var(--card) 55%,transparent)}
+/* có hình nền + bật "Làm mờ khung trong": các khung trong mờ + nhòe hậu cảnh để vẫn đọc rõ chữ; tắt thì khung đặc, ảnh chỉ hiện ở nền ngoài */
+body.hasbg:not(.noglass) :where(.card,.side,.sfx-pop,.bhead){background:color-mix(in srgb,var(--card) 60%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1)}
+body.hasbg:not(.noglass) :where(.opt,.cnt,.curbank,.ri,.choice,.bi,.ecard,.rcard,.tcard,.timeinfo div,details.cardsbox,details.guide,details.spbox){background:color-mix(in srgb,var(--card) 55%,transparent)}
 /* màn Kho hiệu ứng + thanh tiêu đề xem thử: cũng trong mờ như Vô Lượng, thấy hình nền phía sau */
-body.hasbg #kho{background:rgba(7,11,24,.5);-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1)}
-body.hasbg #kho label:not(:has(input:checked)),body.hasbg #kho .back{background:color-mix(in srgb,#0e1630 60%,transparent)}
-body.hasbg #kprev .kph{background:color-mix(in srgb,var(--bg) 60%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body.hasbg:not(.noglass) #kho{background:rgba(7,11,24,.5);-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1)}
+body.hasbg:not(.noglass) #kho label:not(:has(input:checked)),body.hasbg:not(.noglass) #kho .back{background:color-mix(in srgb,#0e1630 60%,transparent)}
+body.hasbg:not(.noglass) #kprev .kph{background:color-mix(in srgb,var(--bg) 60%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body.hasbg h1,body.hasbg p.sub{text-shadow:0 1px 8px var(--bg),0 0 3px var(--bg)}
 
 /* 🦋 Làm chậm thời gian (kiểu 2) – Thu Thiền Cổ: nền ngoài phủ kín như Vô Lượng, khung trong mờ nhòe */
@@ -648,7 +640,7 @@ body.slow2on h1,body.slow2on p.sub{color:#e6f1ff;text-shadow:0 0 10px rgba(0,0,0
       <button type="button" id="bgAdd"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Thêm ảnh / video mp4</button>
       <button type="button" id="bgRot"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.6-3.7"/><path d="M13.4 2.4v2.8h-2.8"/></svg>Xoay 0°</button>
       <button type="button" id="bgFit"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg>Lấp đầy</button>
-      <button type="button" id="bgDim"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.7"/><path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M3.4 12.6l1.2-1.2M11.4 4.6l1.2-1.2"/></svg>Bỏ tối</button>
+      <button type="button" id="bgGlass" aria-pressed="true"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.6"/><rect x="5" y="5.5" width="6" height="5" rx="1"/></svg>Mờ khung trong: Bật</button>
       <button type="button" id="bgClear" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>Xóa nền</button>
     </div>
     <div id="bgPrev" hidden>
@@ -5080,10 +5072,11 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
     renderAll();
   };
   if ($('bgFit')) $('bgFit').onclick = () => { const m = getFit() === 'contain' ? 'cover' : 'contain'; try { localStorage.setItem('ontn_bgfit', m); } catch (e) {} setFit(m); };
-  const setDim = off => { document.body.classList.toggle('nodim', off); const b = $('bgDim'); if (b) b.innerHTML = off ? SVGI.moon + 'Bật tối' : SVGI.sun + 'Bỏ tối'; };
-  const getDim = () => { try { return localStorage.getItem('ontn_bgdim') === '1'; } catch (e) { return false; } };
-  if ($('bgDim')) $('bgDim').onclick = () => { const off = !document.body.classList.contains('nodim'); try { localStorage.setItem('ontn_bgdim', off ? '1' : '0'); } catch (e) {} setDim(off); };
-  setDim(getDim()); setFit(getFit());
+  const GLASS_ON = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.6"/><rect x="5" y="5.5" width="6" height="5" rx="1"/></svg>';
+  const setGlass = on => { document.body.classList.toggle('noglass', !on); const b = $('bgGlass'); if (b){ b.innerHTML = GLASS_ON + 'Mờ khung trong: ' + (on ? 'Bật' : 'Tắt'); b.setAttribute('aria-pressed', on ? 'true' : 'false'); } };
+  const getGlass = () => { try { return localStorage.getItem('ontn_bgglass') !== '0'; } catch (e) { return true; } };
+  if ($('bgGlass')) $('bgGlass').onclick = () => { const on = document.body.classList.contains('noglass'); try { localStorage.setItem('ontn_bgglass', on ? '1' : '0'); } catch (e) {} setGlass(on); };
+  setGlass(getGlass()); setFit(getFit());
   const panel = $('bgPanel'), blur = $('bgBlur');
   const setBlur = v => { blur.value = v; blur.style.setProperty('--v', (v / 30 * 100) + '%'); $('bgBlurV').textContent = v; const el = $('appBg'); if (el){ el.style.filter = v > 0 ? 'blur(' + v + 'px)' : ''; el.style.inset = (-2 * v) + 'px'; } blurPrev(v); renderAll(); };
   const getBlur = () => { try { return +localStorage.getItem('ontn_bgblur') || 0; } catch (e) { return 0; } };
