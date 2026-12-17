@@ -4101,11 +4101,17 @@ lbShow();
   window.musicMute = () => au.mute();
   /* 🔁 mỗi ô có nút lặp lại riêng: bài nào bật thì hết bài sẽ lặp lại bài đó; nhiều bài cùng bật thì lặp lần lượt theo thứ tự giữa các bài đó.
      Không bài nào bật thì phát luân phiên cả danh sách như bình thường. */
-  au.onended = () => {
+  const advance = play => {   // chọn bài kế theo đúng luật nút lặp lại; dùng chung cho lúc hết bài và phím Space
     const mk = []; slots.forEach((x, i) => { if (x && x.rep) mk.push(i); });
     const t = slots[cur] && slots[cur].rep ? (mk.find(i => i > cur) ?? mk[0]) : nextFrom(cur);
-    load(t, true);
+    load(t, play);
   };
+  au.onended = () => advance(true);
+  /* ⌨️ phím Space: đổi nhạc nhanh (giữ nguyên đang phát hay đang dừng), theo đúng luật nút lặp lại */
+  const spaceOk = e => e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.altKey && cur >= 0
+    && !(e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable));
+  addEventListener('keydown', e => { if (!spaceOk(e)) return; e.preventDefault(); if (!e.repeat) advance(!au.paused); });
+  addEventListener('keyup', e => { if (spaceOk(e)) e.preventDefault(); });   // chặn Space bấm nhầm nút đang được chọn
   paint();
   try {
     const r = indexedDB.open('ondinhcao-music', 1);
