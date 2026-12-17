@@ -885,7 +885,7 @@ function buildModes(){
 const CARDS = [
   { id: 'fifty',   icon: '✂️', name: '50:50',                desc: 'Loại bỏ 2 đáp án sai của câu hiện tại' },
   { id: 'tit',     icon: '🔁', name: 'Ăn miếng trả miếng',   desc: 'Trong 15 giây: trả lời đúng được +1 điểm thêm, trả lời sai bị −1 điểm thêm' },
-  { id: 'slow',    icon: '🐢', name: 'Làm chậm thời gian',   desc: 'Trong 15 giây, tổng thời gian và đếm chuỗi chạy chậm đi 50%' },
+  { id: 'slow',    icon: '🐢', name: 'Làm chậm thời gian',   desc: 'Trong 15 giây, tổng thời gian và đếm chuỗi chạy chậm đi 65%' },
   { id: 'freeze',  icon: '⏸️', name: 'Dừng thời gian',       desc: 'Trong 15 giây: tổng thời gian và đếm chuỗi không chạy' },
   { id: 'phoenix', icon: '🔥', name: 'Niết bàn tái sinh', desc: 'Làm lại ngẫu nhiên 1 câu đã sai trong lượt làm này: đúng +5 điểm, sai −10 điểm' },
   { id: 'deny',    icon: '🌀', name: 'Phủ nhận thực tại',    desc: 'Đưa câu hiện tại về lúc chưa làm gì: hoàn lại điểm và chuỗi, đếm chuỗi lại, trả lời lại' },
@@ -937,7 +937,7 @@ function cardDisplayOrder(){          // Q W E trước, rồi hàng chờ đán
   ranked.filter(id => !keySlots.includes(id)).forEach((id, n) => out.push({ c: CARDS.find(x => x.id === (id === 'phoenix2' ? 'phoenix' : id)), badge: n + 1, q: true }));
   return out;
 }
-// ----- đồng hồ "game": chạy theo tốc độ 1 / 0.5 (làm chậm) / 0 (dừng) để thẻ thời gian có tác dụng -----
+// ----- đồng hồ "game": chạy theo tốc độ 1 / 0.35 (làm chậm) / 0 (dừng) để thẻ thời gian có tác dụng -----
 let fastLeft = 0, shieldLeft = 0, invest = null, goldLeft = 0, guardLeft = 0, halfOn = false;   // Nhân bản chuỗi / Kim thân bất hoại (số câu còn lại) / Đầu tư mạo hiểm {got}
 const fastMs = () => (fastLeft > 0 ? DUP_WINDOW_MS : FAST_MS) + (goldLeft > 0 ? GOLD_MS : 0);   // thời gian được giữ chuỗi hiện tại
 function setFast(sec, save){
@@ -959,16 +959,35 @@ function initFastRow(){
 }
 let gT = 0, gLast = 0, slowUntil = 0, titUntil = 0, burnUntil = 0, freezeUntil = 0, revive = null, snap = null, skipped = 0, qUndo = null;
 const TIMED_MS = 15000;
+let fxHold = false;        // đang chiếu hoạt ảnh Niết bàn: đồng hồ và thời hạn thẻ đứng yên
 const FREEZE_MS = 15000;   // Dừng thời gian: 15 giây
 function gnow(){
   const n = performance.now();
-  const from = freezeUntil > gLast ? Math.min(freezeUntil, n) : gLast;   // đoạn đang dừng thời gian không được tính
-  if (n > from){
-    // chia đoạn theo mốc hết hạn của làm chậm / đốt cháy thọ nguyên; tốc độ = (làm chậm ? 0.5 : 1) × (đốt cháy ? 2 : 1)
-    const cuts = [slowUntil, burnUntil].filter(x => x > from && x < n).sort((p, q) => p - q);
-    cuts.push(n);
-    let t = from;
-    cuts.forEach(e => { gT += (e - t) * (slowUntil > t ? 0.5 : 1) * (burnUntil > t ? 2 : 1); t = e; });
+  if (fxHold){                                   // dời hạn các thẻ theo đúng khoảng thời gian bị giữ
+    const d = n - gLast;
+    if (slowUntil > gLast) slowUntil += d;
+    if (burnUntil > gLast) burnUntil += d;
+    if (titUntil > gLast) titUntil += d;
+    if (freezeUntil > gLast) freezeUntil += d;
+    gLast = n; return gT;
+  }
+  // Tốc độ thời gian r = (làm chậm ? 0.35 : 1) × (đốt cháy ? 2 : 1).
+  // freezeUntil - now, burnUntil - now là số giây còn lại của thẻ, nên dời mốc để thẻ hao nhanh / chậm theo r:
+  //  · đang dừng thời gian: giờ làm bài đứng yên, đốt cháy đứng yên, thời gian dừng hao theo r
+  //  · bình thường: giờ làm bài chạy theo r, đốt cháy bị làm chậm thì hao chậm theo
+  // Riêng làm chậm luôn đếm theo giờ thật.
+  let t = gLast;
+  while (n - t > 1e-6){
+    const frozen = freezeUntil - t > 1e-6, slow = slowUntil - t > 1e-6, burn = burnUntil - t > 1e-6;
+    const s = slow ? 0.35 : 1, r = s * (burn ? 2 : 1);
+    let e = n;
+    if (slow) e = Math.min(e, slowUntil);
+    if (frozen) e = Math.min(e, t + (freezeUntil - t) / r);
+    else if (burn) e = Math.min(e, t + (burnUntil - t) / s);
+    const d = e - t;
+    if (frozen){ freezeUntil += d * (1 - r); if (burn) burnUntil += d; }
+    else { gT += d * r; if (burn) burnUntil += d * (1 - s); }
+    t = e;
   }
   gLast = n; return gT;
 }     // inv: số thẻ còn lại; qFx: thẻ đang dùng cho câu hiện tại
@@ -1050,6 +1069,7 @@ function refreshCards(){
   });
 }
 function tick(){
+  gnow();   // cập nhật hạn các thẻ tính giờ
   updClock();
   zwSync();
   $('speed').classList.toggle('gold', goldLeft > 0 && !(window.fxOff && window.fxOff.gold));
@@ -1320,12 +1340,13 @@ function sacFxStart(){
 }
 let phxTimer = null, phxRaf = 0;
 function phxFxStop(){
+  if (fxHold){ gnow(); fxHold = false; }
   clearTimeout(phxTimer); phxTimer = null; cancelAnimationFrame(phxRaf);
   const el = document.getElementById('phxFx'); if (el) el.remove();
 }
 function phxFxStart(){
   phxFxStop();
-  const g0 = gnow();   // thời gian xem hoạt ảnh không tính vào bài
+  gnow(); fxHold = true;   // thời gian xem hoạt ảnh không tính vào bài
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, DUR = still ? 900 : 4400;
   const el = document.createElement('div'); el.id = 'phxFx'; el.setAttribute('aria-hidden', 'true');
   const cv = document.createElement('canvas'); el.appendChild(cv); document.body.appendChild(el);
@@ -1424,7 +1445,7 @@ function phxFxStart(){
   }
   frame(t0);
   playSfx('phoenix');
-  phxTimer = setTimeout(() => { phxFxStop(); gnow(); gT = g0; qStart = g0; }, DUR);
+  phxTimer = setTimeout(() => { phxFxStop(); qStart = gnow(); }, DUR);
 }
 /* 🌈 Niết bàn tái sinh: Ngũ Nhân Phiên. Quạt xếp dạng vòm kính mở từ khép → 1 nan → 3 nan → đủ 5 nan (xanh dương, xanh lá, vàng cam, đỏ, tím), mực đen dao động quanh quạt, rồi mới vào làm câu */
 function phx2Art(){
@@ -1549,7 +1570,7 @@ function phx2Art(){
 }
 function phxFx2Start(){
   phxFxStop();
-  const g0 = gnow();   // thời gian xem hoạt ảnh không tính vào bài
+  gnow(); fxHold = true;   // thời gian xem hoạt ảnh không tính vào bài
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, DUR = still ? 900 : 6400;
   const el = document.createElement('div'); el.id = 'phxFx'; el.setAttribute('aria-hidden', 'true');
   el.style.background = 'radial-gradient(circle at 50% 42%, #ffffff 0%, #f6f2ff 34%, #d6ccf2 68%, #6a5aa0 100%)';
@@ -1719,7 +1740,7 @@ function phxFx2Start(){
     if (!still) phxRaf = requestAnimationFrame(frame);
   }
   frame(t0);
-  phxTimer = setTimeout(() => { phxFxStop(); gnow(); gT = g0; qStart = g0; }, DUR);
+  phxTimer = setTimeout(() => { phxFxStop(); qStart = gnow(); }, DUR);
 }
 function slowFxStart(ms){
   slowFxStop();
@@ -1735,8 +1756,7 @@ function slowFxStart(ms){
   }
   document.body.appendChild(el); slowFxEl = el;
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
-  slowFxTimers.push(setTimeout(() => { if (slowFxEl === el) el.classList.remove('on'); }, Math.max(0, ms - 1000)));
-  slowFxTimers.push(setTimeout(slowFxStop, ms));
+  slowFxTimers.push(setInterval(() => { if (slowFxEl === el && slowUntil - performance.now() < 1000) el.classList.remove('on'); }, 250));
   slowFxTimers.push(setInterval(() => { if ($('quiz').hidden || performance.now() >= slowUntil) slowFxStop(); }, 500));
 }
 /* 🔥 Đốt cháy thọ nguyên: không có ngọn lửa. Phía dưới bùng lên ánh sáng vàng → cam → đỏ như bị thiêu nóng (các vệt sáng mềm, phập phồng, thỉnh thoảng bùng mạnh);
@@ -1794,7 +1814,7 @@ function burnFxStart(ms){
     if (!el.isConnected) return;
     const now = performance.now(), dt = Math.min(.05, (now - last) / 1000), t = (now - t0) / 1000; last = now; fit();
     const dying = burnFxEl !== el; if (dying && !dyAt) dyAt = now;
-    const env = dying ? 0 : zwK(BURN_ENV, Math.min(1, (now - t0) / ms));
+    const env = dying ? 0 : zwK(BURN_ENV, Math.max(0, Math.min(1, 1 - (burnUntil - now) / ms)));
     const envA = dying ? 1 : Math.min(1, env * 1.15);
     const surge = reduce ? 0 : Math.pow(Math.max(0, Math.sin(t * .9) * Math.sin(t * .37 + 1.2)), 2);      /* thỉnh thoảng bùng mạnh */
     const fl = reduce ? .85 : Math.max(.5, .78 + .16 * Math.sin(t * 5.3) * Math.sin(t * 2.1 + 1) + .06 * Math.sin(t * 11));   /* nhịp phập phồng chung */
@@ -1857,7 +1877,6 @@ function burnFxStart(ms){
   };
   const emit = (key, rate, dt, fn) => { acc[key] = (acc[key] || 0) + dt * rate; while (acc[key] >= 1){ acc[key]--; fn(); } };
   requestAnimationFrame(frame);
-  burnFxTimers.push(setTimeout(burnFxStop, ms));
   burnFxTimers.push(setInterval(() => { if ($('quiz').hidden || performance.now() >= burnUntil) burnFxStop(); }, 500));
 }
 /* ⏸️ Dừng thời gian (The World) – làm theo video mẫu: vòng cầu vồng loe ra từ chính giữa màn hình (màu xoay dần hồng → xanh dương → xanh lá → vàng → cam → đỏ), cả màn hình bị nhuộm bánh xe màu (như nhuộm lên giấy trắng) rồi nhạt dần, vòng co lại; xong thì đen trắng + viền cam quanh khung làm bài cho tới khi hết 5 câu */
@@ -4094,9 +4113,8 @@ lbShow();
     if (rm) draw(3);
     else { const frame = now => { if (!el.isConnected) return; draw((now - t0) / 1000); requestAnimationFrame(frame); }; requestAnimationFrame(frame); }
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
-    slowFxTimers.push(setTimeout(() => { if (slowFxEl === el) el.classList.remove('on'); }, Math.max(0, ms - 1000)));
-    slowFxTimers.push(setTimeout(slowFxStop, ms));
-    slowFxTimers.push(setInterval(() => { if (document.getElementById('quiz').hidden || performance.now() >= slowUntil) slowFxStop(); }, 500));
+    slowFxTimers.push(setInterval(() => { if (slowFxEl === el && slowUntil - performance.now() < 1000) el.classList.remove('on'); }, 250));
+      slowFxTimers.push(setInterval(() => { if (document.getElementById('quiz').hidden || performance.now() >= slowUntil) slowFxStop(); }, 500));
   };
 })();
 </script>
@@ -4170,8 +4188,7 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
   };
   window.shieldFxStart = function(){
     shieldFxStop(); const id = myId;
-    const g0 = gnow();   // thời gian xem hoạt ảnh không tính vào bài
-    const rm = matchMedia('(prefers-reduced-motion: reduce)').matches, DUR = rm ? 900 : 8200;
+      const rm = matchMedia('(prefers-reduced-motion: reduce)').matches, DUR = rm ? 900 : 8200;
     const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 1.5);
     const me = el = document.createElement('div'); me.id = 'shieldFx'; me.setAttribute('aria-hidden', 'true');
     const cv = document.createElement('canvas'); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); me.appendChild(cv); document.body.appendChild(me);
@@ -4287,7 +4304,7 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
     frame(t0);
     if (!rm){ requestAnimationFrame(() => requestAnimationFrame(() => me.classList.add('on'))); setTimeout(() => { if (me === el) me.classList.remove('on'); }, DUR - 900); }
     else me.classList.add('on');
-    timer = setTimeout(() => { shieldFxStop(); gnow(); gT = g0; qStart = g0; }, DUR);
+    timer = setTimeout(() => { shieldFxStop(); }, DUR);
   };
 })();
 </script>
