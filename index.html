@@ -453,6 +453,17 @@ html:root[data-mtheme="dark"]{color-scheme:dark;--bg:#000;--card:#121212;--ink:#
 :is(#musPanel,#bgPanel)::before{content:"AUDIO · PLAYER";display:block;margin-bottom:12px;font:700 .68rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--mute)}
 :is(#musPanel,#bgPanel)[hidden]{display:none}
 #musBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+#musSlots .muslot button.rep{opacity:.55}
+#musSlots .muslot button.rep.on{opacity:1;background:var(--accent) !important;border-color:var(--accent) !important;color:var(--bg) !important}
+.ic{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.17em;margin-right:.45em}
+:is(#musPanel,#bgPanel) .ic{margin-right:0}
+#musSlots .muslot button.rep .ic{margin:0;width:15px;height:15px}
+.srcTip{margin:0 0 14px;font-size:.85rem;color:var(--mute)}
+.srcTip summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.srcTip p{margin:8px 0 0}
+.srcTip ul{margin:6px 0 0;padding-left:18px}
+.srcTip li{margin:3px 0}
+.srcTip a{color:var(--accent)}
 :is(#musPanel,#bgPanel) button{width:auto;min-height:36px;margin:0;padding:7px 12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--accent);border-radius:6px;background:transparent;color:var(--accent);font:700 .76rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;transition:background .15s,color .15s,box-shadow .15s}
 :is(#musPanel,#bgPanel) button svg{width:13px;height:13px;flex:none}
 :is(#musPanel,#bgPanel) button:disabled{opacity:.4;cursor:default}
@@ -608,22 +619,41 @@ body.slow2on h1,body.slow2on p.sub{color:#e6f1ff;text-shadow:0 0 10px rgba(0,0,0
   <div id="actRow"><button class="go alt" id="reviewbtn" type="button">🔁 Ôn lại câu sai</button><button class="go alt" id="browse" type="button">Xem câu hỏi &amp; đáp án</button></div>
   <div class="bkrow">
     <button class="go alt" id="bkbtn" type="button">📚 Bộ đề (thêm / đổi)</button>
-    <button class="go alt" type="button" id="bgPick" aria-expanded="false" aria-controls="bgPanel">🖼️ Hình nền</button>
-    <button class="go alt" type="button" id="musOpen" aria-expanded="false" aria-controls="musPanel">🎵 Thêm âm thanh</button>
+    <button class="go alt" type="button" id="bgPick" aria-expanded="false" aria-controls="bgPanel"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.6"/><circle cx="5.8" cy="6" r="1.2"/><path d="M2.5 12l3.6-3.6 3 3 2-2 2.4 2.4"/></svg>Hình nền</button>
+    <button class="go alt" type="button" id="musOpen" aria-expanded="false" aria-controls="musPanel"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12V3.6l7-1.6v8.4"/><circle cx="4.4" cy="12" r="1.7"/><circle cx="11.4" cy="10.4" r="1.7"/></svg>Thêm âm thanh (mp3 / mp4)</button>
     <input type="file" id="bgFile" accept="image/*,video/mp4,.mp4" hidden>
   </div>
   <div id="bgPanel" hidden>
+    <details class="srcTip">
+      <summary><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 12h3.6M6.8 14.2h2.4M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/></svg>Lấy video / ảnh nền ở đâu?</summary>
+      <p>Tải video mp4 (nên chọn cảnh lặp lại được) hoặc ảnh miễn phí về máy rồi bấm <b>+ Thêm ảnh / video mp4</b>.</p>
+      <ul>
+        <li><a href="https://www.pexels.com/videos/" target="_blank" rel="noopener noreferrer">Pexels Videos</a> · <a href="https://pixabay.com/videos/" target="_blank" rel="noopener noreferrer">Pixabay Videos</a></li>
+        <li><a href="https://mixkit.co/free-stock-video/" target="_blank" rel="noopener noreferrer">Mixkit</a> · <a href="https://coverr.co/" target="_blank" rel="noopener noreferrer">Coverr</a></li>
+      </ul>
+    </details>
     <div id="bgBar">
-      <button type="button" id="bgAdd">+ Thêm ảnh / video mp4</button>
-      <button type="button" id="bgRot">🔄 Xoay 0°</button>
-      <button type="button" id="bgFit">⛶ Lấp đầy</button>
-      <button type="button" id="bgDim">☀️ Bỏ tối</button>
-      <button type="button" id="bgClear" hidden>✕ Xóa nền</button>
+      <button type="button" id="bgAdd"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Thêm ảnh / video mp4</button>
+      <button type="button" id="bgRot"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.6-3.7"/><path d="M13.4 2.4v2.8h-2.8"/></svg>Xoay 0°</button>
+      <button type="button" id="bgFit"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg>Lấp đầy</button>
+      <button type="button" id="bgDim"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.7"/><path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M3.4 12.6l1.2-1.2M11.4 4.6l1.2-1.2"/></svg>Bỏ tối</button>
+      <button type="button" id="bgClear" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>Xóa nền</button>
     </div>
     <div id="bgBlurRow"><span>LÀM MỜ</span><input type="range" id="bgBlur" min="0" max="30" value="0" aria-label="Làm mờ hình nền"><span id="bgBlurV">0</span></div>
     <div id="bgIdleRow"><span>ẨN GIAO DIỆN SAU</span><input type="number" id="idleSec" min="1" max="600" step="1" value="10" inputmode="numeric" aria-label="Số giây để yên trước khi ẩn giao diện"><span>GIÂY</span><button type="button" id="idleNow" class="alt" aria-label="Ẩn giao diện ngay">👁 Ẩn ngay</button></div>
   </div>
   <div id="musPanel" hidden>
+    <details class="srcTip">
+      <summary><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.2 12h3.6M6.8 14.2h2.4M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/></svg>Lấy nhạc ở đâu?</summary>
+      <p>Hỗ trợ file <b>mp3, m4a và mp4</b> (với mp4 chỉ lấy phần tiếng). Tải file miễn phí về máy rồi bấm <b>Thêm âm thanh</b>. Xem giấy phép của từng bài trước khi dùng.</p>
+      <ul>
+        <li><a href="https://pixabay.com/music/" target="_blank" rel="noopener noreferrer">Pixabay Music</a>: không cần ghi nguồn</li>
+        <li><a href="https://freemusicarchive.org/" target="_blank" rel="noopener noreferrer">Free Music Archive</a>: kho nhạc nhiều thể loại</li>
+        <li><a href="https://www.jamendo.com/" target="_blank" rel="noopener noreferrer">Jamendo</a>: nhạc của nghệ sĩ độc lập</li>
+        <li><a href="https://www.bensound.com/" target="_blank" rel="noopener noreferrer">Bensound</a> · <a href="https://incompetech.com/music/" target="_blank" rel="noopener noreferrer">Incompetech</a>: nhạc nền, cần ghi nguồn</li>
+        <li><a href="https://archive.org/details/audio" target="_blank" rel="noopener noreferrer">Internet Archive</a>: nhạc, sách nói, radio cũ</li>
+      </ul>
+    </details>
     <div id="musBar">
       <button type="button" class="alt" id="musPlay"></button>
       <button type="button" class="alt" id="musNext" aria-label="Âm thanh tiếp theo"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2.5v11l8-5.5zM11.5 2.5h2.5v11h-2.5z"/></svg></button>
@@ -3954,6 +3984,10 @@ lbShow();
       const d = document.createElement('div'); d.className = 'muslot' + (x ? (n === cur ? ' now' : '') : ' empty'); d.dataset.n = n;
       d.appendChild(make('pick', (n + 1) + '. ' + (x ? x.name : '+ Thêm'), x ? 'Phát ' + x.name : 'Thêm vào ô ' + (n + 1),
         () => { if (x){ put('musOn', 1); load(n, true); } else { target = n; $('musFile').click(); } }));
+      if (x){
+        const r = make('rep' + (x.rep ? ' on' : ''), '', 'Lặp lại bài ở ô ' + (n + 1), () => { x.rep = !x.rep; save(); paint(); }); r.innerHTML = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7.2V6a2 2 0 0 1 2-2h7.2"/><path d="M10.2 1.8l2.2 2.2-2.2 2.2"/><path d="M13 8.8V10a2 2 0 0 1-2 2H3.8"/><path d="M5.8 14.2L3.6 12l2.2-2.2"/></svg>';
+        r.setAttribute('aria-pressed', !!x.rep); r.title = x.rep ? 'Đang lặp bài này (bấm để tắt)' : 'Lặp lại bài này'; d.appendChild(r);
+      }
       if (x) d.appendChild(make('', '✕', 'Xoá ô ' + (n + 1), () => {
         touched = true; const on = !au.paused; slots[n] = null; save();
         if (n === cur) load(nextFrom(n), on); else paint();
@@ -4071,7 +4105,13 @@ lbShow();
   const paint0 = paint; paint = function(){ paint0(); kick(); };
   au.onplay = au.onpause = paint;
   window.musicMute = () => au.mute();
-  au.onended = () => load(nextFrom(cur), true);   // 1 ô: phát lại, nhiều ô: luân phiên
+  /* 🔁 mỗi ô có nút lặp lại riêng: bài nào bật thì hết bài sẽ lặp lại bài đó; nhiều bài cùng bật thì lặp lần lượt theo thứ tự giữa các bài đó.
+     Không bài nào bật thì phát luân phiên cả danh sách như bình thường. */
+  au.onended = () => {
+    const mk = []; slots.forEach((x, i) => { if (x && x.rep) mk.push(i); });
+    const t = slots[cur] && slots[cur].rep ? (mk.find(i => i > cur) ?? mk[0]) : nextFrom(cur);
+    load(t, true);
+  };
   paint();
   try {
     const r = indexedDB.open('ondinhcao-music', 1);
@@ -4900,10 +4940,11 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
   const load = () => idb('readonly', s => s.get(KEY)).catch(() => mem);
   const wipe = () => { mem = null; return idb('readwrite', s => s.delete(KEY)).catch(() => {}); };
   /* lớp chứa ảnh/video, có thể xoay 0/90/180/270° */
+  const SVGI = { rot: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.6-3.7"/><path d="M13.4 2.4v2.8h-2.8"/></svg>', expand: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg>', shrink: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4"/></svg>', sun: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.7"/><path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M3.4 12.6l1.2-1.2M11.4 4.6l1.2-1.2"/></svg>', moon: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg>' };
   const lay = el => { let l = el.querySelector('#appBgL'); if (!l){ l = document.createElement('div'); l.id = 'appBgL'; l.style.cssText = 'position:absolute;background-position:center;background-repeat:no-repeat;pointer-events:none'; el.prepend(l); } return l; };
   const getRot = () => { try { return ((+localStorage.getItem('ontn_bgrot') || 0) % 360 + 360) % 360; } catch (e) { return 0; } };
   function setRot(d){
-    const el = $('appBg'), rb = $('bgRot'); if (rb) rb.textContent = '🔄 Xoay ' + d + '°';
+    const el = $('appBg'), rb = $('bgRot'); if (rb) rb.innerHTML = SVGI.rot + 'Xoay ' + d + '°';
     if (!el) return;
     const l = lay(el), W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, sw = d === 90 || d === 270;
     l.style.left = '50%'; l.style.top = '50%';
@@ -4954,13 +4995,13 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
   const getFit = () => { try { return localStorage.getItem('ontn_bgfit') === 'cover' ? 'cover' : 'contain'; } catch (e) { return 'contain'; } };
   const setFit = m => {
     const el = $('appBg'), fb = $('bgFit');
-    if (fb) fb.textContent = m === 'contain' ? '⛶ Lấp đầy' : '⛶ Vừa khung';
+    if (fb) fb.innerHTML = m === 'contain' ? SVGI.expand + 'Lấp đầy' : SVGI.shrink + 'Vừa khung';
     if (!el) return;
     lay(el).style.backgroundSize = m; el.style.backgroundColor = m === 'contain' ? '#000' : '';
     const v = el.querySelector('video'); if (v) v.style.objectFit = m;
   };
   if ($('bgFit')) $('bgFit').onclick = () => { const m = getFit() === 'contain' ? 'cover' : 'contain'; try { localStorage.setItem('ontn_bgfit', m); } catch (e) {} setFit(m); };
-  const setDim = off => { document.body.classList.toggle('nodim', off); const b = $('bgDim'); if (b) b.textContent = off ? '🌙 Bật tối' : '☀️ Bỏ tối'; };
+  const setDim = off => { document.body.classList.toggle('nodim', off); const b = $('bgDim'); if (b) b.innerHTML = off ? SVGI.moon + 'Bật tối' : SVGI.sun + 'Bỏ tối'; };
   const getDim = () => { try { return localStorage.getItem('ontn_bgdim') === '1'; } catch (e) { return false; } };
   if ($('bgDim')) $('bgDim').onclick = () => { const off = !document.body.classList.contains('nodim'); try { localStorage.setItem('ontn_bgdim', off ? '1' : '0'); } catch (e) {} setDim(off); };
   setDim(getDim()); setFit(getFit());
