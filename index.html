@@ -2871,7 +2871,8 @@ $('search').oninput = buildList;
 // Bốc đề: câu đã đánh dấu chắc chắn có mặt (nếu nhiều hơn số câu của đề thì lấy ngẫu nhiên trong số đó), phần còn lại bốc ngẫu nhiên, rồi đảo thứ tự cả đề
 function pickQuestions(n){
   const marked = DATA.filter(q => starred.has(IDX.get(q))), rest = DATA.filter(q => !starred.has(IDX.get(q)));
-  return shuffle(shuffle(marked).slice(0, n).concat(shuffle(rest).slice(0, Math.max(0, n - marked.length))));
+  const r = shuffle(shuffle(marked).slice(0, n).concat(shuffle(rest).slice(0, Math.max(0, n - marked.length))));
+  return BANK.ordered ? r.sort((x, y) => IDX.get(x) - IDX.get(y)) : r;
 }
 $('go').onclick = () => { if (!MODE){ buildModes(); return; } curMode = pick; start(pickQuestions(cnt(pick))); };
 $('next').onclick = next;
@@ -3331,7 +3332,11 @@ const SAMPLE_ROWS = [["Câu hỏi", "Đáp án A", "Đáp án B", "Đáp án C",
 // đề có sẵn, ai mở web cũng chọn được (cùng nội dung với file Excel mẫu)
 const SAMPLE_BANK = { id: 'sample_congnghe', name: 'test công nghệ', builtin: true,
   data: SAMPLE_ROWS.slice(1).map(r => ({ q: r[0], o: r.slice(1, 5), a: 'ABCD'.indexOf(r[5]), fx: autoFx(r.slice(1, 5)) })) };
-const allBanks = () => [...loadBanks(), SAMPLE_BANK];
+const LQ_BANK = { id: 'sample_lienquan', name: 'test liên quân', builtin: true, ordered: true,   // câu xếp từ khó tới dễ
+  data: [["Chiêu 1 của Elsu \"Ưng Trạm\" có tác dụng gì?","Đặt mắt soi sáng khu vực","Bắn tỉa tầm xa","Lùi ra sau đẩy bản thân","Tàng hình"],["Chiêu nào của Elsu dùng để ngắm bắn tỉa tầm xa?","Viễn Trình Kích","Giật Bắn","Ưng Trạm","Lôi Quang"],["Elsu dùng chiêu nào để vừa bắn mạnh vừa bật lùi thoát thân?","Giật Bắn","Viễn Trình Kích","Ưng Trạm","Tàn Ảnh Đao"],["Chiêu 1 của Murad tên là gì?","Tàn Ảnh Đao","Vô Ảnh Vực","Ảo Ảnh Trảm","Bồi Thẩm Đoàn"],["Murad tạo vùng làm chậm và né sát thương bằng chiêu nào?","Vô Ảnh Vực","Tàn Ảnh Đao","Ảo Ảnh Trảm","Lôi Động"],["Chiêu cuối của Murad tên là gì?","Ảo Ảnh Trảm","Vô Ảnh Vực","Gươm Hành Quyết","Lôi Điểu"],["Chiêu 1 \"Tàn Ảnh Đao\" của Murad cho lướt tối đa mấy lần?","3","2","4","5"],["Ở lần lướt thứ ba của \"Tàn Ảnh Đao\", Murad đi đâu?","Trở về vị trí cũ","Ra sau lưng địch","Về bệ đá","Đến trụ gần nhất"],["Chiêu 1 của Nakroth tên là gì?","Bồi Thẩm Đoàn","Nguồn Cơn Rắc Rối","Gươm Hành Quyết","Tàn Ảnh Đao"],["Chiêu nào giúp Nakroth lướt ngược hướng và cường hóa đòn đánh?","Nguồn Cơn Rắc Rối","Bồi Thẩm Đoàn","Gươm Hành Quyết","Vô Ảnh Vực"],["Chiêu cuối của Nakroth tên là gì?","Gươm Hành Quyết","Bồi Thẩm Đoàn","Ảo Ảnh Trảm","Giật Bắn"],["Chiêu 1 của Tulen bắn ra mấy tia sét?","3","2","4","5"],["Chiêu lướt gây sát thương của Tulen tên là gì?","Lôi Động","Lôi Quang","Lôi Điểu","Ưng Trạm"],["Chiêu cuối kết liễu của Tulen tên là gì?","Lôi Điểu","Lôi Quang","Lôi Động","Ảo Ảnh Trảm"],["Đội địch dồn nhiều sát thương phép, món phòng thủ nào đáng mua nhất?","Huân chương Troy","Giáp thống khổ","Thương Longinus","Đao truy hồn"],["Đội địch nhiều khống chế, loại giày nào hợp lý nhất?","Giày Kiên Cường","Giày tăng tốc đánh","Giày phép thuật","Giày giảm hồi chiêu"],["Xạ thủ địch đánh thường quá đau, đỡ đòn nên chọn món nào?","Giáp thống khổ","Huân chương Troy","Sách truy hồn","Thương Longinus"],["Đấu sĩ vật lý gặp đối thủ hồi máu mạnh, món nên ưu tiên là gì?","Đao truy hồn","Sách truy hồn","Huân chương Troy","Giày Kiên Cường"],["Pháp sư gặp đội có trợ thủ hồi máu nhiều, món nên ưu tiên là gì?","Sách truy hồn","Đao truy hồn","Thương Longinus","Giáp thống khổ"],["Đội có hai đỡ đòn địch giáp dày, đấu sĩ mua món nào giúp cả đội?","Thương Longinus","Huân chương Troy","Giày Kiên Cường","Sách truy hồn"],["Địch đẩy lẻ liên tục, đội mình đang đông người hơn ở phía đối diện. Nên làm gì?","Ép mục tiêu lớn hoặc trụ ở phía đông người","Cả 5 cùng đuổi người đẩy lẻ","Về bệ đá chờ","Mỗi người đi một đường"],["Vừa hạ 3 tướng địch ở giữa trận, ưu tiên hợp lý nhất là gì?","Lấy mục tiêu lớn hoặc đẩy trụ","Đuổi vào bệ đá địch","Farm bụi nhỏ rồi đứng chờ","Tất cả cùng biến về"],["Đội đang thua vàng nhiều, lựa chọn an toàn nhất là gì?","Dọn lính dưới trụ, chờ địch sơ hở","Mở giao tranh giữa rừng địch","Solo Caesar","Đẩy lẻ không tầm nhìn"],["Trước khi ăn Tà thần Caesar, việc quan trọng nhất là gì?","Kiểm soát tầm nhìn và vị trí địch","Bán giày","Cho lính chết hết","Để trợ thủ đi đẩy lẻ"],["Xạ thủ nên đứng đâu trong giao tranh tổng?","Phía sau, đánh mục tiêu an toàn gần nhất","Đi đầu chịu đòn","Lao vào đánh pháp sư địch trước","Đứng ngoài tầm đánh suốt trận"],["Sát thủ nên vào giao tranh lúc nào?","Sau khi địch đã dùng khống chế chính","Đầu tiên để mở giao tranh","Khi đồng đội đã rút hết","Khi đang gần hết máu"],["Đội thiếu khả năng mở giao tranh nên chọn thêm tướng kiểu nào?","Đỡ đòn hoặc trợ thủ có khống chế cứng","Xạ thủ thứ hai","Sát thủ cấu rỉa","Pháp sư cấu rỉa"],["Đội đã toàn sát thương vật lý, lượt chọn cuối nên bổ sung gì?","Nguồn sát thương phép","Thêm xạ thủ vật lý","Thêm sát thủ vật lý","Thêm đấu sĩ vật lý"],["Muốn chiến thuật đẩy lẻ, tướng nào hợp nhất?","Florentino","Krixi","Alice","Thane"],["Tướng nào trong số này là xạ thủ cấu rỉa tầm xa nhất?","Elsu","Valhein","Capheny","Violet"],["Tướng nào trong số này thiên về lăn né để giữ vị trí khi bắn?","Violet","Elsu","Valhein","Krixi"],["Tướng nào trong số này có đường sở trường là đi rừng?","Nakroth","Elsu","Thane","Alice"],["Đi rừng muốn gank sớm thường chờ mốc nào?","Lên cấp 4 có chiêu cuối","Lên cấp 15","Đủ 6 món đồ","Sau khi mất nhà lính"],["Phép Trừng trị nên giữ lại khi nào?","Sắp tranh mục tiêu lớn","Khi đang đứng ở bệ đá","Khi vừa mua giày","Khi địch đã bị hạ hết"],["Bị áp chế hay khống chế liên tục là điểm yếu lớn nhất của kiểu tướng nào?","Sát thủ máu giấy","Đỡ đòn kháng hiệu ứng cao","Trụ phòng thủ","Lính xe"],["Đội địch snowball mạnh đầu trận, đội mình mạnh cuối trận. Nên chơi thế nào?","Kéo dài trận, tránh giao tranh vô ích","Liên tục xâm lăng rừng địch","Đánh Caesar dù thiếu người","Đẩy cao không cần tầm nhìn"],["Sau khi phá trụ đường giữa địch, lợi thế lớn nhất là gì?","Mở rộng kiểm soát bản đồ và rừng địch","Được hồi sinh ngay","Địch mất phép bổ trợ","Trang bị tự nâng cấp"],["Trong Liên Quân, tướng nào nổi tiếng với chiêu kéo đối phương về phía mình?","Grakk","Toro","Arum","Mina"],["Tướng nào là chàng cao bồi phóng phi tiêu, thường được tặng cho người mới?","Valhein","Elsu","Hayate","Laville"],["Xạ thủ nào nổi tiếng với tầm bắn tỉa rất xa?","Elsu","Violet","Lindis","Valhein"],["Tướng nào là cô nàng hồ ly pháp sư?","Liliana","Krixi","Veera","Lauriel"],["Tướng nào chiến đấu theo phong cách võ sĩ quyền anh đấm từ xa?","Raz","Maloch","Zill","Omen"],["Tướng nào có hình tượng thiếu nữ tai thỏ cầm thương ném xa?","Slimz","TeeMee","Alice","Rouie"],["Tướng nào là nữ cung thủ tộc Elf?","Tel'Annas","Capheny","Natalya","Preyta"],["Tướng nào có khả năng tạo cổng dịch chuyển cho đồng đội?","Rouie","Peura","Gildur","Thane"],["Tướng nào triệu hồi và cưỡi rồng xương chiến đấu?","Preyta","Aleister","Ilumia","Azzen'Ka"],["Tướng pháp sư nào có chiêu cuối tác động tới tướng địch trên toàn bản đồ?","Ilumia","Krixi","Raz","Zill"],["Tướng nào nổi tiếng với chiêu cuối giam giữ một mục tiêu tại chỗ?","Aleister","Tulen","Natalya","Kahlii"],["Trợ thủ nào là cô bé phù thủy có khả năng tăng tốc và khống chế diện rộng?","Alice","Zill","Maloch","Omen"],["Tướng nào có chiêu khiêu khích ép địch đánh mình và phản sát thương?","Mina","Cresht","Gildur","Lumburr"],["Tướng nào là vị vua hiệp sĩ cầm đại kiếm, dễ chơi cho người mới?","Arthur","Murad","Tulen","Elsu"],["Đấu sĩ nào dùng kiếm thanh mảnh, nổi tiếng với những cú lướt hoa mỹ?","Florentino","Arthur","Lữ Bố","Kil'Groth"],["Sát thủ nào dùng chiêu cuối chém liên hoàn nhiều nhát khiến bản thân khó bị chọn?","Murad","Zill","Quillen","Airi"],["Sát thủ nào chuyên tàng hình áp sát và đâm lén từ sau lưng?","Quillen","Nakroth","Zephys","Triệu Vân"],["Tướng xạ thủ nào dùng lộn nhào để né và cường hóa phát bắn?","Violet","Yorn","Fennik","Moren"],["Tướng nào là pháp sư sử dụng sấm sét, dịch chuyển liên tục?","Tulen","Lorion","Dirak","Ignis"],["Tướng nào là nữ tiên nhỏ có cánh, dùng phép thuật thiên nhiên?","Krixi","Liliana","Ishar","Yue"],["Tướng nào là siêu anh hùng DC có đôi mắt phóng tia nhiệt?","Superman","Batman","Flash","Joker"],["Tướng DC nào là hoàng tử tội phạm có nụ cười điên loạn?","Joker","Batman","Superman","Flash"],["Sát thủ DC nào dùng phi tiêu hình dơi?","Batman","Nakroth","Paine","Keera"],["Nữ chiến binh DC trong Liên Quân là ai?","Wonder Woman","Allain","Yena","Amily"],["Tướng DC nào nổi bật với tốc độ siêu nhanh?","The Flash","Superman","Joker","Zephys"],["Tướng nào mang tên một danh tướng Tam Quốc dùng phương thiên họa kích?","Lữ Bố","Triệu Vân","Zephys","Maloch"],["Mỹ nhân Tam Quốc nào là pháp sư trong Liên Quân?","Điêu Thuyền","Tiểu Kiều","Đại Kiều","Tôn Thượng Hương"],["Tướng nào mang tên danh tướng Thường Sơn?","Triệu Vân","Lữ Bố","Quan Vũ","Mã Siêu"],["Phép bổ trợ nào gần như bắt buộc với người đi rừng?","Trừng trị","Cấp cứu","Thanh tẩy","Tốc hành"],["Phép bổ trợ nào giúp dịch chuyển tức thời một đoạn ngắn?","Tốc biến","Tốc hành","Bộc phá","Cấp cứu"],["Phép bổ trợ nào giúp giải khống chế?","Thanh tẩy","Trừng trị","Bộc phá","Cấp cứu"],["Phép bổ trợ nào dùng để hồi máu?","Cấp cứu","Bộc phá","Trừng trị","Tốc biến"],["Phép bổ trợ nào làm tăng tốc độ di chuyển?","Tốc hành","Thanh tẩy","Trừng trị","Cấp cứu"],["Quái lớn nào khi bị hạ giúp đội có lính quái hỗ trợ đẩy đường?","Tà thần Caesar","Bùa xanh","Bùa đỏ","Sói rừng"],["Bùa nào giúp hồi năng lượng và giảm hồi chiêu?","Bùa xanh","Bùa đỏ","Rồng","Caesar"],["Bùa nào làm đòn đánh thiêu đốt và làm chậm?","Bùa đỏ","Bùa xanh","Caesar","Lính xe"],["Mục tiêu nào đem lại lợi ích cho cả đội khi hạ, ngoài Caesar?","Rồng","Lính thường","Sói rừng","Chim rừng"],["Tướng cần làm gì để nhận lượng vàng lớn từ lính?","Kết liễu lính","Đứng ở bệ đá","Đi qua sông","Đứng trong bụi"],["Đứng trong bụi cỏ có tác dụng chính gì?","Ẩn thân khỏi tầm nhìn địch","Hồi máu nhanh","Tăng vàng","Tăng cấp"],["Vị trí nào thường đi cùng xạ thủ đầu trận?","Trợ thủ","Đi rừng","Đường giữa","Đường Tà thần"],["Vị trí nào di chuyển farm quái và đi hỗ trợ các đường?","Đi rừng","Xạ thủ","Đỡ đòn","Pháp sư"],["Đường giữa thường dành cho vị trí nào?","Pháp sư","Trợ thủ","Đi rừng","Đỡ đòn"],["Đường nào ngắn nhất trên bản đồ?","Đường giữa","Đường Rồng","Đường Tà thần","Rừng"],["Thuật ngữ \"gank\" nghĩa là gì?","Di chuyển sang đường khác để tập kích","Mua trang bị","Về bệ đá","Đẩy trụ một mình"],["Thuật ngữ \"KS\" nghĩa là gì?","Cướp mạng hạ gục","Giữ trụ","Hồi máu","Cắm mắt"],["Trang bị nào giúp vật lý khắc chế tướng địch hồi máu nhiều?","Đao truy hồn","Thương Longinus","Giáp thống khổ","Giày"],["Pháp sư muốn giảm khả năng hồi máu của địch nên mua gì?","Sách truy hồn","Đao truy hồn","Giáp thống khổ","Thương Longinus"],["Trang bị nào phản lại một phần sát thương đã chịu lên kẻ tấn công?","Giáp thống khổ","Sách truy hồn","Thương Longinus","Đao truy hồn"],["Thương Longinus hỗ trợ đội phá tướng đỡ đòn bằng cách nào?","Làm giảm giáp mục tiêu","Hồi máu cho đồng đội","Làm choáng diện rộng","Tăng vàng nhận được"],["Hiệu ứng \"giảm hồi máu\" có tác dụng gì?","Giảm lượng máu mục tiêu hồi được","Trừ thẳng máu tối đa","Làm mục tiêu đứng yên","Cấm dùng chiêu"],["\"Xuyên giáp\" giúp gì?","Bỏ qua một phần giáp của mục tiêu","Tăng giáp bản thân","Giải khống chế","Tăng tầm nhìn"],["\"Giảm hồi chiêu\" trên trang bị có tác dụng gì?","Dùng lại kỹ năng sớm hơn","Hồi sinh nhanh hơn","Tăng máu tối đa","Giảm giá trang bị"],["\"Tỉ lệ chí mạng\" tác động chủ yếu đến điều gì?","Cơ hội đánh gây sát thương tăng thêm","Tốc độ di chuyển","Thời gian hồi sinh","Lượng năng lượng tối đa"],["\"Tốc đánh\" quyết định điều gì?","Số đòn đánh thường trong một khoảng thời gian","Tầm nhìn trong bụi","Sức chịu đòn","Thời gian biến về"],["Khi bị \"câm lặng\", tướng không thể làm gì?","Dùng kỹ năng","Di chuyển","Đánh thường","Nhìn bản đồ"],["Khi bị \"trói\" (giữ chân), tướng bị hạn chế chính điều gì?","Di chuyển","Nhìn thấy đồng đội","Nhận vàng","Mua trang bị"],["Khi bị \"hất tung\", tướng ở trạng thái nào?","Tạm thời không thể hành động","Được tăng tốc","Được miễn sát thương","Được hồi chiêu"],["Hiệu ứng \"khiêu khích\" buộc mục tiêu làm gì?","Tấn công người khiêu khích","Chạy về bệ đá","Bán trang bị","Đứng ngoài giao tranh"],["Hiệu ứng \"đẩy lùi\" làm gì với mục tiêu?","Đẩy mục tiêu ra xa","Kéo mục tiêu lại gần","Làm mục tiêu tàng hình","Tăng giáp mục tiêu"],["Hiệu ứng \"kéo\" làm gì với mục tiêu?","Lôi mục tiêu về một vị trí","Đưa mục tiêu về bệ đá","Hồi máu mục tiêu","Khóa cửa hàng"],["\"Kháng hiệu ứng\" giúp gì?","Rút ngắn thời gian bị khống chế","Tăng sát thương chuẩn","Tăng vàng từ lính","Giảm giá giày"],["Trạng thái \"miễn khống chế\" nghĩa là gì?","Không bị hiệu ứng khống chế tác động","Không mất máu","Không thể bị nhìn thấy","Không tốn năng lượng"],["Muốn đối phó đội địch nhiều khống chế, lựa chọn hợp lý là gì?","Thanh tẩy và tăng kháng hiệu ứng","Chỉ mua tốc đánh","Đi một mình vào giữa đội địch","Không mua giày"]].map(r => ({ q: r[0], o: r.slice(1), a: 0, fx: false })) };
+const HID_KEY = 'ontn_hidden_builtin';
+const hidden = () => { try { return JSON.parse(localStorage.getItem(HID_KEY)) || []; } catch (e) { return []; } };
+const allBanks = () => [...loadBanks(), ...[SAMPLE_BANK, LQ_BANK].filter(b => !hidden().includes(b.id))];
 function sigOf(data){ let h = 0; const t = data.map(d => d.q).join('|'); for (let k = 0; k < t.length; k++) h = (h * 31 + t.charCodeAt(k)) >>> 0; return h.toString(36); }
 function applyBank(b){
   BANK = b;
@@ -3383,8 +3388,20 @@ function buildBanks(){
         buildBanks();
       });
     }
+    if (b.builtin) {
+      let arm = null;
+      const del = mkBtn('Xoá', 'del', () => {
+        if (!arm){ del.textContent = 'Bấm lần nữa để xoá'; arm = setTimeout(() => { arm = null; del.textContent = 'Xoá'; }, 3500); return; }
+        clearTimeout(arm);
+        try { localStorage.setItem(HID_KEY, JSON.stringify([...hidden(), b.id])); } catch (e) {}
+        if (BANK && BANK.id === b.id) applyBank(allBanks()[0] || null);
+        buildBanks();
+      });
+    }
     card.append(h, sm, row); box.appendChild(card);
   });
+  if (hidden().length){ const x = document.createElement('button'); x.type = 'button'; x.className = 'back'; x.textContent = 'Khôi phục đề test đã xoá';
+    x.onclick = () => { try { localStorage.removeItem(HID_KEY); } catch (e) {} if (!BANK) applyBank(allBanks()[0]); buildBanks(); }; box.appendChild(x); }
 }
 
 /* ===== MÀN NHẬP / SỬA BỘ ĐỀ ===== */
@@ -3786,7 +3803,22 @@ lbShow();
       src.onended = () => { if (my === tok){ src = null; at = 0; me.paused = true; me.onended(); } };
       t0 = ctx.currentTime - at; src.start(0, at);
     }
+    const dcache = new Map(), size = new Map(), MAX = 500e6;   // giữ sẵn các bài đã giải mã (tối đa khoảng 500 MB)
+    const init = () => { if (ctx) return; ctx = new (window.AudioContext || window.webkitAudioContext)(); gain = ctx.createGain(); gain.gain.value = window.appMuted ? 0 : vol; gain.connect(ctx.destination); };
+    const decode = b => {
+      let p = dcache.get(b);
+      if (p) dcache.delete(b);
+      else { p = b.arrayBuffer().then(d => new Promise((ok, no) => ctx.decodeAudioData(d, ok, no))); p.catch(() => dcache.delete(b)); }
+      dcache.set(b, p);
+      p.then(o => {
+        size.set(b, o.length * o.numberOfChannels * 4);
+        let sum = 0; for (const k of dcache.keys()) sum += size.get(k) || 0;
+        for (const k of dcache.keys()){ if (sum <= MAX || k === b) break; sum -= size.get(k) || 0; dcache.delete(k); }
+      }, () => {});
+      return p;
+    };
     const me = {
+      warm(b){ if (!b) return Promise.resolve(); init(); return decode(b).catch(() => {}); },
       paused: true,
       get volume(){ return vol; }, set volume(v){ vol = +v; if (gain) gain.gain.value = window.appMuted ? 0 : vol; },
       mute(){ me.volume = vol; },
@@ -3796,13 +3828,12 @@ lbShow();
       set(b){ me.pause(); blob = b; buf = null; at = 0; },
       async play(){
         if (!blob) return;
-        if (!ctx){ ctx = new (window.AudioContext || window.webkitAudioContext)(); gain = ctx.createGain(); gain.gain.value = window.appMuted ? 0 : vol; gain.connect(ctx.destination); }
+        init();
         ctx.resume();
         const my = ++tok; me.paused = false; me.onplay();
         try {
           if (!buf){
-            const data = await blob.arrayBuffer();
-            const out = await new Promise((ok, no) => ctx.decodeAudioData(data, ok, no));
+            const out = await decode(blob);
             if (my !== tok) return;
             buf = out;
           }
@@ -3839,7 +3870,7 @@ lbShow();
     $('musPlay').disabled = $('musNext').disabled = !has;
     mini.setAttribute('aria-label', on ? 'Tạm dừng âm thanh' : 'Phát âm thanh');
     $('musSlots').replaceChildren(...slots.map((x, n) => {
-      const d = document.createElement('div'); d.className = 'muslot' + (x ? (n === cur ? ' now' : '') : ' empty');
+      const d = document.createElement('div'); d.className = 'muslot' + (x ? (n === cur ? ' now' : '') : ' empty'); d.dataset.n = n;
       d.appendChild(make('pick', (n + 1) + '. ' + (x ? x.name : '+ Thêm'), x ? 'Phát ' + x.name : 'Thêm vào ô ' + (n + 1),
         () => { if (x){ put('musOn', 1); load(n, true); } else { target = n; $('musFile').click(); } }));
       if (x) d.appendChild(make('', '✕', 'Xoá ô ' + (n + 1), () => {
@@ -3849,10 +3880,52 @@ lbShow();
       return d;
     }));
   }
+  /* giữ rồi kéo một bài để đổi vị trí */
+  (() => {
+    const box = $('musSlots'); let hold = 0, from = -1, to = -1, on = false, sx = 0, sy = 0, skip = false;
+    box.style.cssText += ';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none';
+    const row = n => box.querySelector('.muslot[data-n="' + n + '"]');
+    const mark = () => box.querySelectorAll('.muslot').forEach(d => {
+      const n = +d.dataset.n;
+      d.style.opacity = on && n === from ? '.45' : '';
+      d.style.outline = on && n === to && n !== from ? '2px dashed var(--accent)' : '';
+    });
+    const move = e => {
+      if (!on){ if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) end(); return; }   // vuốt để cuộn thì bỏ qua
+      const el = document.elementFromPoint(e.clientX, e.clientY), d = el && el.closest('.muslot');
+      to = d && box.contains(d) ? +d.dataset.n : -1; mark();
+    };
+    const stopScroll = e => { if (on) e.preventDefault(); };
+    function end(e){
+      clearTimeout(hold);
+      removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); removeEventListener('touchmove', stopScroll);
+      if (on){
+        skip = true; setTimeout(() => { skip = false; }, 50);
+        if (e && e.type === 'pointerup' && to >= 0 && to !== from){
+          const playing = slots[cur];
+          if (slots[to]) slots.splice(to, 0, slots.splice(from, 1)[0]);
+          else { slots[to] = slots[from]; slots[from] = null; }
+          if (playing) cur = slots.indexOf(playing);
+          touched = true; save(); paint();
+        }
+      }
+      on = false; from = to = -1; mark();
+    }
+    box.addEventListener('pointerdown', e => {
+      const d = e.target.closest('.muslot');
+      if (e.button || !d || !slots[+d.dataset.n] || !e.target.closest('.pick')) return;
+      end(); from = +d.dataset.n; sx = e.clientX; sy = e.clientY;
+      hold = setTimeout(() => { on = true; to = from; mark(); if (navigator.vibrate) navigator.vibrate(30); }, 300);
+      addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+      addEventListener('touchmove', stopScroll, { passive: false });
+    });
+    box.addEventListener('click', e => { if (skip){ e.stopPropagation(); e.preventDefault(); } }, true);
+    box.addEventListener('contextmenu', e => { if (from >= 0) e.preventDefault(); });
+  })();
   const fail = () => { paint(); $('musPlay').textContent = '! Không đọc được file này'; };
   function load(n, play){
     cur = n; au.set(n >= 0 ? slots[n].file : null);
-    if (n >= 0 && play) au.play().catch(fail);
+    if (n >= 0 && play) au.play().then(() => { const x = nextFrom(cur); if (x >= 0 && x !== cur) au.warm(slots[x].file); }).catch(fail);   // đọc sẵn bài kế
     paint();
   }
   const save = () => { try { if (db) db.transaction('s', 'readwrite').objectStore('s').put(slots, 'list'); } catch (e) {} };
@@ -3887,6 +3960,7 @@ lbShow();
     });
     save(); put('musOn', 1);
     if (au.paused) load(target, true); else paint();
+    (async () => { for (const x of data) await au.warm(x.file); })();
   };
   // thanh tiến trình: kéo / bấm để tua, phím ← → ±5 giây
   const trk = $('musTrack');
@@ -3930,6 +4004,8 @@ lbShow();
         slots = Array.from({ length: N }, (_, n) => q.result[n] || null);
         grow();
         load(nextFrom(-1), false);
+        // vừa vào trang là đọc sẵn lần lượt mọi bài, bấm là phát ngay
+        (async () => { for (const x of slots.slice()) if (x) await au.warm(x.file); })();
         // trình duyệt chỉ cho phát sau khi người dùng bấm vào trang
         if (cur >= 0 && get('musOn', 1)) addEventListener('pointerdown', e => { if (au.paused && !e.target.closest('#musPanel,#musMini,.bkrow')) au.play().catch(fail); }, { once: true });
       };
