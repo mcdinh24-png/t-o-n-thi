@@ -975,16 +975,18 @@ function gnow(){
   // freezeUntil - now, burnUntil - now là số giây còn lại của thẻ, nên dời mốc để thẻ hao nhanh / chậm theo r:
   //  · đang dừng thời gian: giờ làm bài đứng yên, đốt cháy đứng yên, thời gian dừng hao theo r
   //  · bình thường: giờ làm bài chạy theo r, đốt cháy bị làm chậm thì hao chậm theo
-  // Riêng làm chậm luôn đếm theo giờ thật.
+  // Làm chậm đếm theo giờ thật, riêng lúc dừng thời gian thì hao nhanh gấp 2,5 lần.
   let t = gLast;
   while (n - t > 1e-6){
     const frozen = freezeUntil - t > 1e-6, slow = slowUntil - t > 1e-6, burn = burnUntil - t > 1e-6;
     const s = slow ? 0.35 : 1, r = s * (burn ? 2 : 1);
     let e = n;
-    if (slow) e = Math.min(e, slowUntil);
+    const k = frozen ? 2.5 : 1;          // lúc dừng thời gian, làm chậm chỉ còn 40% thời lượng
+    if (slow) e = Math.min(e, t + (slowUntil - t) / k);
     if (frozen) e = Math.min(e, t + (freezeUntil - t) / r);
     else if (burn) e = Math.min(e, t + (burnUntil - t) / s);
     const d = e - t;
+    if (slow) slowUntil -= d * (k - 1);
     if (frozen){ freezeUntil += d * (1 - r); if (burn) burnUntil += d; }
     else { gT += d * r; if (burn) burnUntil += d * (1 - s); }
     t = e;
@@ -1027,6 +1029,7 @@ const cardActive = id => id === 'fifty' ? !!qFx.fifty : id === 'tit' ? performan
   : id === 'burn' ? performance.now() < burnUntil : id === 'dice' ? !!qFx.dice : id === 'blind' ? !!qFx.blind
   : id === 'dup' ? fastLeft > 0 : id === 'shield' ? shieldLeft > 0 : id === 'invest' ? !!invest : id === 'chain' ? !!qFx.chain : id === 'gold' ? goldLeft > 0 : id === 'half' ? halfOn : id === 'guard' ? guardLeft > 0 : false;
 const cardUsable = id => {
+  if (phxTimer) return false;                           // đang chiếu cảnh, không dùng thẻ được
   if (revive) return false;
   if (id === 'deny') return true;                       // dùng được cả trước và sau khi trả lời
   if (answered) return false;
@@ -1343,6 +1346,33 @@ function phxFxStop(){
   if (fxHold){ gnow(); fxHold = false; }
   clearTimeout(phxTimer); phxTimer = null; cancelAnimationFrame(phxRaf);
   const el = document.getElementById('phxFx'); if (el) el.remove();
+}
+/* 🎲 Cảnh quay xúc xắc: khối lập phương 3D lộn vòng rồi dừng đúng mặt n. Dùng chung khung phxFx nên giờ đứng yên, không bấm được, thoát bài là tự dọn */
+function diceFxStart(n){
+  phxFxStop();
+  n = n || 1 + Math.floor(Math.random() * 6);
+  gnow(); fxHold = true;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, ROLL = still ? 0 : 2300, DUR = still ? 1200 : 3700;
+  const S = 130, H = S / 2;
+  const PIPS = [[5], [1, 9], [1, 5, 9], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]];
+  const POS = ['', 'rotateY(90deg)', 'rotateX(90deg)', 'rotateX(-90deg)', 'rotateY(-90deg)', 'rotateY(180deg)'];   // mặt 1..6
+  const END = [[0, 0], [0, -90], [-90, 0], [90, 0], [0, 90], [0, 180]][n - 1];
+  const face = (p, k) => '<div style="position:absolute;inset:0;box-sizing:border-box;padding:14px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);border-radius:18px;background:linear-gradient(135deg,#fffdf4,#d9cfb4);border:2px solid #b9a26a;backface-visibility:hidden;transform:' + POS[k] + ' translateZ(' + H + 'px)">'
+    + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(c => '<i style="place-self:center;width:22px;height:22px;border-radius:50%;' + (p.includes(c) ? 'background:' + (k === 0 ? '#c4182c' : '#1c1a22') : '') + '"></i>').join('') + '</div>';
+  const el = document.createElement('div'); el.id = 'phxFx'; el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:56px;background:radial-gradient(circle at 50% 45%,#1d6b4a,#07261b 62%,#020c08)';
+  el.innerHTML = '<div class="dj" style="perspective:700px"><div style="transform:rotateX(-16deg) rotateY(18deg);transform-style:preserve-3d"><div class="dc" style="position:relative;width:' + S + 'px;height:' + S + 'px;transform-style:preserve-3d">' + PIPS.map(face).join('') + '</div></div></div>'
+    + '<div class="dt" style="opacity:0;text-align:center;padding:0 24px;color:#ffe9a8;font-weight:700;font-size:22px"><div style="font-size:52px">' + n + '</div>' + (n % 2 === 0 ? 'CHẴN · đúng thì điểm cộng ×' + n : 'LẺ · sai thì bị trừ thêm ' + 2 * n) + '</div>';
+  document.body.appendChild(el);
+  const cube = el.querySelector('.dc'), end = 'rotateX(' + END[0] + 'deg) rotateY(' + END[1] + 'deg)';
+  cube.style.transform = end;
+  if (!still){
+    cube.animate([{ transform: 'rotateX(' + (END[0] - 1440) + 'deg) rotateY(' + (END[1] - 1080) + 'deg) rotateZ(-360deg)' }, { transform: end + ' rotateZ(0deg)' }], { duration: ROLL, easing: 'cubic-bezier(.15,.7,.25,1)', fill: 'backwards' });
+    el.querySelector('.dj').animate([{ transform: 'translate(-45vw,-30vh) scale(.6)' }, { transform: 'translate(12vw,8vh)', offset: .4 }, { transform: 'translate(-5vw,-7vh)', offset: .65 }, { transform: 'translate(2vw,2vh)', offset: .83 }, { transform: 'none' }], { duration: ROLL });
+  }
+  el.querySelector('.dt').animate([{ opacity: 0, transform: 'scale(1.6)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, delay: ROLL, fill: 'forwards' });
+  playSfx('dice');
+  phxTimer = setTimeout(phxFxStop, DUR);
 }
 function phxFxStart(){
   phxFxStop();
@@ -2044,6 +2074,7 @@ function useCard(id){
     const n = 1 + Math.floor(Math.random() * 6); qFx.dice = { n: n };
     $('msg').textContent = n % 2 === 0 ? '🎲 Tung được ' + n + ' (chẵn): nếu trả lời đúng câu này, điểm cộng ×' + n : '🎲 Tung được ' + n + ' (lẻ): nếu trả lời sai câu này, bị trừ thêm ' + (2 * n) + ' điểm';
     $('msg').className = n % 2 === 0 ? 'msg ok' : 'msg bad';
+    if (!(window.fxOff && window.fxOff.dice)) diceFxStart(n);
   } else if (id === 'blind'){
     qFx.blind = true; applyBlind();
     $('msg').textContent = '🙈 Nhắm mắt: đáp án đã bị ẩn, đúng +5, sai −5'; $('msg').className = 'msg';
@@ -3649,6 +3680,7 @@ buildModes();
       [[523.25, 0], [659.25, .2], [783.99, .4], [880, .6], [783.99, .9], [659.25, 1.1], [783.99, 1.3], [1046.5, 1.55]].forEach(n => { tone(n[0], n[1], n[1] > 1.5 ? 1.2 : .55, 'sine', .15, 0, .03); tone(n[0] * 2, n[1], .3, 'sine', .03, 0, .03); });
       tone(261.63, 0, 1.4, 'sine', .07, 0, .25); tone(392, .9, 1.9, 'sine', .05, 0, .3);
     },
+    dice(){ [0, .2, .42, .66, .95, 1.28, 1.7].forEach((q, j) => tick(q, 1300 + (j % 3) * 500, 2.4, 1)); tone(880, 2.3, .5, 'sine', .14, 1320, .02); },
     slash(){ tone(90, 0, .5, 'sawtooth', .09, 45, .05); [0, 1, 2, 3].forEach(j => { const t = .54 + j * .12; tick(t, 3600 - j * 350, 2.4, 1.1); tone(900 - j * 80, t, .07, 'sawtooth', .06, 200); }); },
     crimson(){
       tone(55, 0, .9, 'sawtooth', .18, 30, .01);
@@ -4505,7 +4537,7 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
   const FX = [['fifty','✂️ 50:50: nhát chém','sukunaCleave','Trảm Hư Không'],['slow','🐢 Làm chậm thời gian','slowFxStart','Dòng Chảy Ngưng Trệ'],['slow2','🦋 Làm chậm thời gian: cánh bướm','slowFx2Start','Thu Thiền Cổ'],['freeze','⏸️ Dừng thời gian','zwStart','Xung Động Cầu Vồng'],['freeze2','⌚ Dừng thời gian: đồng hồ','zwStart2','Đồng Hồ Ngưng Đọng'],['freeze3','🌈 Dừng thời gian: xung động ngược sắc','zwStart3','Xung Động Ngược Sắc'],
     ['phoenix','🔥 Niết bàn tái sinh','phxFxStart','Hỏa Phụng Niết Bàn'],['phoenix2','🪭 Niết bàn tái sinh: quạt ngũ nhân','phxFx2Start','Ngũ Nhân Phiên'],['deny','🌀 Phủ nhận thực tại','kcStart','Ngân Hà Đỏ Thẫm'],['deny2','🗿 Phủ nhận thực tại: vật tổ','kcTotem','Totem Bất Tử'],['skip','⏭️ Bỏ qua: nhiễu sóng','tvFxStart','Nhiễu Sóng Lượng Tử'],
     ['burn','🕯️ Đốt cháy thọ nguyên','burnFxStart','Thiêu Hủy Ngân Không'],['bang','💥 Đại bạo phát','bangFxStart','Vô Lượng Không Xứ'],['pact','🩸 Giao ước máu','pactFxStart','Huyết Lệ'],
-    ['guard','🛡️ Giáp công nghệ','guardFxStart','Công Nghệ Thép'],['shield','🪬 Kim thân bất hoại','shieldFxStart','Mặc Luân Bất Hoại'],['sac','📜 Hiến tế: hợp đồng cháy','sacFxStart','Khế Ước Hỏa Thiêu'],['gold','⏳ Thời gian vàng','','Lưu Sa Hoàng Kim'],['invest','📈 Đầu tư mạo hiểm: biểu đồ','stockFxStart','Sàn Chứng Khoán'],['chain','🎢 Cược chuỗi: bảng điện','tickFxStart','Bảng Điện Xanh'],['dup','🧬 Nhân bản chuỗi: chữ ký','dupFxStart','Chữ Kí Sôi Động']];
+    ['dice','🎲 Xúc xắc định mệnh','diceFxStart','Vận Mệnh Cốt'],['guard','🛡️ Giáp công nghệ','guardFxStart','Công Nghệ Thép'],['shield','🪬 Kim thân bất hoại','shieldFxStart','Mặc Luân Bất Hoại'],['sac','📜 Hiến tế: hợp đồng cháy','sacFxStart','Khế Ước Hỏa Thiêu'],['gold','⏳ Thời gian vàng','','Lưu Sa Hoàng Kim'],['invest','📈 Đầu tư mạo hiểm: biểu đồ','stockFxStart','Sàn Chứng Khoán'],['chain','🎢 Cược chuỗi: bảng điện','tickFxStart','Bảng Điện Xanh'],['dup','🧬 Nhân bản chuỗi: chữ ký','dupFxStart','Chữ Kí Sôi Động']];
   // độ hiếm: 1 xanh nước (thường) · 2 tím · 3 vàng · 4 đỏ (cao nhất); càng hiếm càng nằm trên
   const TIER = { slow2: 2, freeze: 4, freeze2: 2, freeze3: 4, deny: 3, burn: 3, phoenix: 2, phoenix2: 3, bang: 2, guard: 2, shield: 2 };
   const tier = id => TIER[id] || 1;
@@ -4800,7 +4832,7 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
       else if (id === 'chain') tickFxStart(15000);
       else if (id === 'guard'){ glSave = guardLeft; guardLeft = 10; guardFxStart(true); const m = pv.querySelector('.msg'); m.textContent = '🛡️ Giáp đang bật: thử bấm một đáp án sai để xem vỡ khiên'; m.className = 'msg ok'; }
       else if (fn) window[fn]();
-      if (!SND[id] && id !== 'dup' && id !== 'invest' && id !== 'chain') try { playSfx(({ freeze: 'zawarudo', phoenix: 'phoenix', phoenix2: 'phoenix', sac: 'sac', fifty: 'slash', deny: 'crimson', deny2: 'crimson' })[id] || 'card'); } catch (e) {}
+      if (!SND[id] && id !== 'dup' && id !== 'invest' && id !== 'chain' && id !== 'dice') try { playSfx(({ freeze: 'zawarudo', phoenix: 'phoenix', phoenix2: 'phoenix', sac: 'sac', fifty: 'slash', deny: 'crimson', deny2: 'crimson' })[id] || 'card'); } catch (e) {}
     } catch (e) { console.warn(e); }
     off[id] = was; };
   /* phím tắt khi xem thử: Q kích hoạt, W đặt lại */
