@@ -497,6 +497,9 @@ html:root[data-mtheme="dark"]{color-scheme:dark;--bg:#000;--card:#121212;--ink:#
 #bgPrevTip{margin:8px 0 0;text-align:center;font:600 .72rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mute)}
 #idleNow{margin-left:auto!important}
 .bkrow>#bgPick,.bkrow>#musOpen{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px}
+/* nút viền trong suốt khó nhìn (nhất là khi có hình nền): cùng một kiểu nền tối chữ trắng cho tất cả */
+.go.alt:not(:hover),.row button.alt:not(:hover),:is(#musPanel,#bgPanel) button:not(#musPlay):not(.on):not(:hover):not([hidden]){background:rgba(10,16,30,.86);color:#fff}
+.go.alt:not(:hover) .ic,:is(#musPanel,#bgPanel) button:not(:hover) .ic{stroke:currentColor}
 .bkrow>#bkbtn{flex:1 0 100%}
 #actRow{display:flex;gap:10px;flex-wrap:wrap}#actRow>.go{flex:1 1 160px;width:auto;min-width:0}
 .musl{margin-left:auto;font:700 .72rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;color:var(--mute)}
@@ -655,7 +658,7 @@ body.slow2on h1,body.slow2on p.sub{color:#e6f1ff;text-shadow:0 0 10px rgba(0,0,0
       <div id="bgZoomRow"><span>PHÓNG TO</span><input type="range" id="bgZoom" min="100" max="400" value="100" aria-label="Phóng to hình nền"><span id="bgZoomV">100%</span><button type="button" id="bgPos" class="alt">↺ Căn lại</button></div>
     </div>
     <div id="bgBlurRow"><span>LÀM MỜ</span><input type="range" id="bgBlur" min="0" max="30" value="0" aria-label="Làm mờ hình nền"><span id="bgBlurV">0</span></div>
-    <div id="bgIdleRow"><span>ẨN GIAO DIỆN SAU</span><input type="number" id="idleSec" min="1" max="600" step="1" value="10" inputmode="numeric" aria-label="Số giây để yên trước khi ẩn giao diện"><span>GIÂY</span><button type="button" id="idleNow" class="alt" aria-label="Ẩn giao diện ngay">👁 Ẩn ngay</button></div>
+    <div id="bgIdleRow"><span>ẨN GIAO DIỆN SAU</span><input type="number" id="idleSec" min="1" max="600" step="1" value="30" inputmode="numeric" aria-label="Số giây để yên trước khi ẩn giao diện"><span>GIÂY</span><button type="button" id="idleNow" class="alt" aria-label="Ẩn giao diện ngay">👁 Ẩn ngay</button></div>
   </div>
   <div id="musPanel" hidden>
     <details class="srcTip">
@@ -1038,7 +1041,7 @@ function gnow(){
 }     // inv: số thẻ còn lại; qFx: thẻ đang dùng cho câu hiện tại
 // cấu hình thẻ của bộ đề: { n: số thẻ mỗi lượt, types: [loại thẻ được bật] } (đọc được cả định dạng cũ {fifty: 2})
 // đề không cài thẻ thì dùng mặc định: 3 thẻ mỗi lượt, số là tỷ lệ xuất hiện
-const DEF_W = Object.assign(Object.fromEntries(CARDS.map(x => [x.id, 1])), { fifty: 5, slow: 3, freeze: 5, phoenix: 5, deny: 5, burn: 5, skip: 5, guard: 5 });
+const DEF_W = Object.assign(Object.fromEntries(CARDS.map(x => [x.id, 1])), { fifty: 5, slow: 3, freeze: 5, phoenix: 3, deny: 5, burn: 5, skip: 3, guard: 5, dice: 3, shield: 2, gold: 2, half: 5 });
 const DEF_CARDS = { n: 3, w: DEF_W };
 function cardCfg(b){
   if (!b) return { n: 0, types: [] };
@@ -5268,7 +5271,7 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
 </style>
 <script>
 (() => {
-  const IDLE_KEY = 'ontn_idle_v1'; let WAIT = 10000, hideUntil = 0, manual = false, lastTap = 0;   // manual: ẩn bằng nút Ẩn ngay → phải chạm/bấm 2 lần mới hiện lại
+  const IDLE_KEY = 'ontn_idle_v1'; let WAIT = 30000, hideUntil = 0, manual = false, lastTap = 0;   // manual: ẩn bằng nút Ẩn ngay → phải chạm/bấm 2 lần mới hiện lại
   try { const w = parseFloat(localStorage.getItem(IDLE_KEY)); if (w >= 1) WAIT = Math.min(600, Math.round(w)) * 1000; } catch (e) {}
   const veil = document.createElement('div');
   veil.id = 'idleVeil'; veil.hidden = true; document.body.appendChild(veil);
@@ -5297,7 +5300,7 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
   const inp = document.getElementById('idleSec'), now = document.getElementById('idleNow');
   if (inp){
     inp.value = WAIT / 1000;
-    const set = () => { let v = Math.round(parseFloat(inp.value)); if (!(v >= 1)) v = 10; v = Math.min(600, v); inp.value = v; WAIT = v * 1000; try { if (v === 10) localStorage.removeItem(IDLE_KEY); else localStorage.setItem(IDLE_KEY, String(v)); } catch (e) {} arm(); };
+    const set = () => { let v = Math.round(parseFloat(inp.value)); if (!(v >= 1)) v = 30; v = Math.min(600, v); inp.value = v; WAIT = v * 1000; try { if (v === 30) localStorage.removeItem(IDLE_KEY); else localStorage.setItem(IDLE_KEY, String(v)); } catch (e) {} arm(); };
     inp.onchange = inp.onblur = set;
   }
   if (now) now.onclick = () => { clearTimeout(timer); manual = true; lastTap = 0; hideUntil = performance.now() + 1200; document.body.classList.add('idle'); veil.hidden = false; };
