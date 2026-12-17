@@ -930,11 +930,11 @@ const CARDS = [
   { id: 'dice',    icon: '🎲', name: 'Xúc xắc định mệnh',    desc: 'Tung 1–6 ngay khi dùng. Chẵn: nếu câu này đúng, điểm cộng ×số đó. Lẻ: nếu câu này sai, bị trừ thêm số đó ×2' },
   { id: 'blind',   icon: '🙈', name: 'Nhắm mắt',             desc: 'Ẩn nội dung 4 đáp án, chỉ còn nút A B C D: đúng +5, sai −5. Chỉ dùng được khi đếm chuỗi của câu này chưa hết giờ' },
   { id: 'pact',    icon: '🩸', name: 'Giao ước máu',         desc: 'Đổi 20 điểm để nhận thêm 2 thẻ ngẫu nhiên (cần có đủ 20 điểm)' },
-  { id: 'dup',     icon: '🧬', name: 'Nhân bản chuỗi',       desc: 'Nhân đôi chuỗi hiện tại (chuỗi 6 thành 12), đổi lại 5 câu tới thời gian giữ chuỗi chỉ còn 3 giây (hoặc ngắn hơn nếu bạn đặt dưới 3 giây)' },
+  { id: 'dup',     icon: '🧬', name: 'Nhân bản chuỗi',       desc: 'Nhân đôi chuỗi hiện tại (chuỗi 6 thành 12), đổi lại 5 câu tới thời gian giữ chuỗi chỉ còn 30% thời gian đếm chuỗi (mặc định 5s còn 1,5s)' },
   { id: 'invest',  icon: '📈', name: 'Đầu tư mạo hiểm',      desc: 'Bỏ 20 điểm: nếu 3 câu liên tiếp sau đều đúng thì nhận 60 điểm, sai một câu là mất trắng' },
   { id: 'shield',  icon: '🪬', name: 'Kim thân bất hoại',    desc: '3 câu tới: sai không bị trừ điểm và không mất chuỗi, nhưng câu đúng không được điểm chuỗi' },
   { id: 'chain',   icon: '🎢', name: 'Cược chuỗi',           desc: 'Cược toàn bộ chuỗi hiện tại (cần từ 3) vào câu này. Đúng thì chuỗi nhân 2, sai thì mất chuỗi và bị trừ thêm đúng bằng chuỗi nhân 3 (chuỗi 5: đúng lên 10, sai −15). Chỉ dùng được khi đếm chuỗi của câu này chưa hết giờ' },
-  { id: 'gold',    icon: '⏳', name: 'Thời gian vàng',       desc: '3 câu tới (tính cả câu đang làm): thời gian giữ chuỗi +3 giây (mặc định 5s lên 8s)' },
+  { id: 'gold',    icon: '⏳', name: 'Thời gian vàng',       desc: '3 câu tới (tính cả câu đang làm): thời gian giữ chuỗi được cộng thêm 30% thời gian đếm chuỗi (mặc định 5s lên 6,5s)' },
   { id: 'half',    icon: '🩹', name: 'Gân cốt sắt',          desc: 'Tác dụng 1 lần: lần sai kế tiếp chuỗi chỉ giảm còn một nửa, không về 0. Nếu đang Cược chuỗi mà thua thì cũng chỉ mất một nửa' },
   { id: 'guard',   icon: '🛡️', name: 'Giáp công nghệ',        desc: 'Trong 10 câu tới (tính cả câu đang làm), lần sai đầu tiên được miễn hoàn toàn: không trừ điểm, không mất chuỗi. Chỉ chặn 1 lần, hết 10 câu mà chưa sai thì giáp tan' },
   { id: 'sac',     icon: '📜', name: 'Hiến tế',              desc: 'Hy sinh toàn bộ chuỗi (cần từ 3), nhận 1 thẻ ngẫu nhiên cho mỗi 3 chuỗi (chuỗi 7 được 2 thẻ)' }
@@ -942,14 +942,15 @@ const CARDS = [
 ];
 const CARD_MAX = 20;      // số thẻ tối đa mỗi lượt
 const PACT_COST = 20;     // giá của Giao ước máu
-let DUP_WINDOW_MS = 3000; const DUP_QUESTIONS = 5;            // Nhân bản chuỗi: 5 câu tới chỉ có 3 giây để giữ chuỗi
+const DUP_RATIO = 0.3, GOLD_RATIO = 0.3;                       // Nhân bản chuỗi: còn 30% / Thời gian vàng: cộng 30% thời gian đếm chuỗi
+let DUP_WINDOW_MS = 1500; const DUP_QUESTIONS = 5;            // Nhân bản chuỗi: 5 câu tới chỉ còn 30% thời gian giữ chuỗi
 const INVEST_COST = 20, INVEST_PAYOUT = 60, INVEST_N = 3;  // Đầu tư mạo hiểm
 const SHIELD_QUESTIONS = 3;                               // Kim thân bất hoại
 const BASE_CARD_IDS = ['fifty', 'tit', 'slow', 'freeze', 'phoenix', 'deny', 'skip'];
 // mỗi đợt thẻ mới: bộ đề lưu trước đó mà đang bật đủ các thẻ trước thì tự bật thêm thẻ của đợt này
 const CARD_VERS = [{ v: 2, ids: ['burn', 'bang', 'dice', 'blind', 'pact'] }, { v: 3, ids: ['dup', 'invest', 'shield'] }, { v: 4, ids: ['chain', 'sac'] }, { v: 5, ids: ['gold', 'half', 'guard'] }];
 const CARD_SAVE_V = 5;
-const GOLD_MS = 3000, GOLD_QUESTIONS = 3, GUARD_QUESTIONS = 10;   // Thời gian vàng / Giáp công nghệ
+let GOLD_MS = 1500; const GOLD_QUESTIONS = 3, GUARD_QUESTIONS = 10;   // Thời gian vàng / Giáp công nghệ
 const CHAIN_MIN = 3, CHAIN_MULT = 2, CHAIN_PENALTY_MULT = 3;   // Cược chuỗi
 const SAC_MIN = 3, SAC_PER = 3;                           // Hiến tế: mỗi 3 chuỗi nhận 1 thẻ
 let inv = {}, invInit = {}, qFx = {}, cardsStart = 0;
@@ -979,7 +980,7 @@ function setFast(sec, save){
   let v = parseFloat(String(sec).replace(',', '.'));
   if (!isFinite(v) || v <= 0) v = FAST_DEF / 1000;
   v = Math.min(60, Math.max(1, Math.round(v * 2) / 2));          // 1–60 giây, bước 0,5
-  FAST_MS = v * 1000; DUP_WINDOW_MS = Math.min(3000, FAST_MS);   // Nhân bản chuỗi: tối đa 3 giây, không vượt thời gian gốc
+  FAST_MS = v * 1000; DUP_WINDOW_MS = FAST_MS * DUP_RATIO; GOLD_MS = FAST_MS * GOLD_RATIO;   // Nhân bản chuỗi: 30% / Thời gian vàng: +30% thời gian đếm chuỗi
   if (save){ try { if (FAST_MS === FAST_DEF) localStorage.removeItem(FAST_KEY); else localStorage.setItem(FAST_KEY, String(FAST_MS)); } catch (e) {} }
   document.querySelectorAll('.fastTxt').forEach(e => { e.textContent = String(v).replace('.', ','); });
   return v;
@@ -1077,12 +1078,12 @@ function updFx(){
   if (now < slowUntil) act.push('🐢 Làm chậm · ' + Math.ceil((slowUntil - now) / 1000) + 's');
   if (now < freezeUntil) act.push('⏸️ Dừng thời gian · ' + Math.ceil((freezeUntil - now) / 1000) + 's');
   if (now < burnUntil) act.push('🕯️ Đốt cháy thọ nguyên · ' + Math.ceil((burnUntil - now) / 1000) + 's (điểm cộng ×2, giờ & chuỗi ×2)');
-  if (fastLeft > 0) act.push('🧬 Nhân bản chuỗi · ' + fastLeft + ' câu giữ chuỗi chỉ còn ' + DUP_WINDOW_MS / 1000 + 's');
+  if (fastLeft > 0) act.push('🧬 Nhân bản chuỗi · ' + fastLeft + ' câu giữ chuỗi chỉ còn 30% = ' + String(DUP_WINDOW_MS / 1000).replace('.', ',') + 's');
   if (shieldLeft > 0) act.push('🪬 Kim thân bất hoại · ' + shieldLeft + ' câu: sai không trừ điểm, giữ chuỗi; đúng không có điểm chuỗi');
   if (invest) act.push('📈 Đầu tư mạo hiểm · đúng ' + invest.got + '/' + INVEST_N + ' câu liên tiếp → +' + INVEST_PAYOUT);
   if (qFx.dice) act.push('🎲 Xúc xắc ' + qFx.dice.n + (qFx.dice.n % 2 === 0 ? ': đúng ×' + qFx.dice.n : ': sai trừ thêm ' + 2 * qFx.dice.n));
   if (qFx.blind) act.push('🙈 Nhắm mắt: đúng +5, sai −5');
-  if (goldLeft > 0) act.push('⏳ Thời gian vàng · ' + goldLeft + ' câu giữ chuỗi +' + GOLD_MS / 1000 + 's');
+  if (goldLeft > 0) act.push('⏳ Thời gian vàng · ' + goldLeft + ' câu giữ chuỗi +30% = +' + String(GOLD_MS / 1000).replace('.', ',') + 's');
   if (halfOn) act.push('🩹 Gân cốt sắt · lần sai tới chỉ mất một nửa chuỗi');
   if (guardLeft > 0 && !guardFxEl && !$('quiz').hidden){ try { guardFxStart(false); } catch (e) {} }
   if (guardLeft > 0) act.push('🛡️ Giáp công nghệ · còn ' + guardLeft + ' câu, miễn lần sai đầu tiên');
@@ -2132,7 +2133,7 @@ function useCard(id){
   } else if (id === 'dup'){
     const old = streak; if (old <= 0) return;
     streak = old * 2; if (streak > bestStreak) bestStreak = streak; fastLeft = DUP_QUESTIONS; if (window.dupFxStart) dupFxStart();
-    $('msg').textContent = '🧬 Nhân bản chuỗi: ' + old + ' → ' + streak + '. ' + DUP_QUESTIONS + ' câu tới chỉ có ' + DUP_WINDOW_MS / 1000 + ' giây để giữ chuỗi'; $('msg').className = 'msg ok';
+    $('msg').textContent = '🧬 Nhân bản chuỗi: ' + old + ' → ' + streak + '. ' + DUP_QUESTIONS + ' câu tới chỉ có 30% thời gian đếm chuỗi (' + String(DUP_WINDOW_MS / 1000).replace('.', ',') + ' giây) để giữ chuỗi'; $('msg').className = 'msg ok';
     $('sc').textContent = scoreText();
   } else if (id === 'invest'){
     if (score < INVEST_COST) return;
