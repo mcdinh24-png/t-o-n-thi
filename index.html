@@ -475,18 +475,30 @@ html:root[data-mtheme="dark"]{color-scheme:dark;--bg:#000;--card:#121212;--ink:#
 #bgBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
 #bgPanel #bgBar button{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bgPanel #bgAdd{grid-column:1/-1}
-#bgBlurRow,#bgIdleRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font:700 .72rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mute)}
-#bgBlur{-webkit-appearance:none;appearance:none;flex:1;min-width:120px;height:26px;margin:0;background:transparent;cursor:pointer;--v:0%}
-#bgBlur:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
-#bgBlur::-webkit-slider-runnable-track{box-sizing:border-box;height:10px;border:1px solid var(--line);border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 5px,var(--card) 5px 7px),linear-gradient(90deg,transparent,var(--accent)) 0 0/var(--v) 100% no-repeat,var(--hover)}
-#bgBlur::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-3px;background:var(--accent);border:2px solid var(--card);box-shadow:0 0 8px var(--accent);transform:rotate(45deg)}
-#bgBlur::-moz-range-track{box-sizing:border-box;height:10px;border:1px solid var(--line);border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 5px,var(--card) 5px 7px),linear-gradient(90deg,transparent,var(--accent)) 0 0/var(--v) 100% no-repeat,var(--hover)}
-#bgBlur::-moz-range-thumb{box-sizing:border-box;width:12px;height:12px;border-radius:0;background:var(--accent);border:2px solid var(--card);box-shadow:0 0 8px var(--accent);transform:rotate(45deg)}
-#bgBlurV{min-width:30px;text-align:right;font:700 .8rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--accent);font-variant-numeric:tabular-nums}
+#bgBlurRow,#bgZoomRow,#bgIdleRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font:700 .72rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mute)}
+:is(#bgBlur,#bgZoom){-webkit-appearance:none;appearance:none;flex:1;min-width:120px;height:26px;margin:0;background:transparent;cursor:pointer;--v:0%}
+:is(#bgBlur,#bgZoom):focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+:is(#bgBlur,#bgZoom)::-webkit-slider-runnable-track{box-sizing:border-box;height:10px;border:1px solid var(--line);border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 5px,var(--card) 5px 7px),linear-gradient(90deg,transparent,var(--accent)) 0 0/var(--v) 100% no-repeat,var(--hover)}
+:is(#bgBlur,#bgZoom)::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-3px;background:var(--accent);border:2px solid var(--card);box-shadow:0 0 8px var(--accent);transform:rotate(45deg)}
+:is(#bgBlur,#bgZoom)::-moz-range-track{box-sizing:border-box;height:10px;border:1px solid var(--line);border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 5px,var(--card) 5px 7px),linear-gradient(90deg,transparent,var(--accent)) 0 0/var(--v) 100% no-repeat,var(--hover)}
+:is(#bgBlur,#bgZoom)::-moz-range-thumb{box-sizing:border-box;width:12px;height:12px;border-radius:0;background:var(--accent);border:2px solid var(--card);box-shadow:0 0 8px var(--accent);transform:rotate(45deg)}
+#bgBlurV,#bgZoomV{min-width:30px;text-align:right;font:700 .8rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--accent);font-variant-numeric:tabular-nums}
 #bgBlurV::after{content:"px";margin-left:2px;color:var(--mute);font-size:.62rem}
 #idleSec{-moz-appearance:textfield;appearance:textfield;width:62px;height:32px;padding:0 6px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--hover);color:var(--accent);font:700 .85rem/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 8px rgba(0,0,0,.18);transition:border-color .15s,box-shadow .15s}
 #idleSec::-webkit-inner-spin-button,#idleSec::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #idleSec:focus{outline:none;border-color:var(--accent);box-shadow:0 0 10px var(--accent)}
+#bgZoomV{min-width:44px!important}
+#bgZoomRow{margin-top:10px}
+#bgPrev{margin:0 0 6px}
+#bgPrevBox{position:relative;box-sizing:content-box;margin:0 auto;border:2px solid var(--accent);border-radius:8px;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:#000;box-shadow:0 0 14px color-mix(in srgb,var(--accent) 35%,transparent)}
+#bgPrevBox:active{cursor:grabbing}
+#bgPrevBox:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#bgPrevIn{position:absolute;inset:0;pointer-events:none}
+#bgPrevIn::after{content:"";position:absolute;inset:0;background:#000;opacity:0}
+body.nodim #bgPrevIn::after{opacity:0!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #bgPrevIn::after{opacity:.35}}
+:root[data-theme="dark"] #bgPrevIn::after{opacity:.35}
+#bgPrevTip{margin:8px 0 0;text-align:center;font:600 .72rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mute)}
 #idleNow{margin-left:auto!important}
 .bkrow>#bgPick,.bkrow>#musOpen{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px}
 .bkrow>#bkbtn{flex:1 0 100%}
@@ -638,6 +650,11 @@ body.slow2on h1,body.slow2on p.sub{color:#e6f1ff;text-shadow:0 0 10px rgba(0,0,0
       <button type="button" id="bgFit"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg>Lấp đầy</button>
       <button type="button" id="bgDim"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.7"/><path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M3.4 12.6l1.2-1.2M11.4 4.6l1.2-1.2"/></svg>Bỏ tối</button>
       <button type="button" id="bgClear" hidden><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>Xóa nền</button>
+    </div>
+    <div id="bgPrev" hidden>
+      <div id="bgPrevBox" tabindex="0" role="img" aria-label="Khung xem trước hình nền: kéo để căn ảnh, cuộn chuột hoặc chụm hai ngón để phóng to"><div id="bgPrevIn"></div></div>
+      <p id="bgPrevTip">Kéo ảnh trong khung để chọn đoạn muốn hiện · cuộn chuột hoặc chụm 2 ngón để phóng to</p>
+      <div id="bgZoomRow"><span>PHÓNG TO</span><input type="range" id="bgZoom" min="100" max="400" value="100" aria-label="Phóng to hình nền"><span id="bgZoomV">100%</span><button type="button" id="bgPos" class="alt">↺ Căn lại</button></div>
     </div>
     <div id="bgBlurRow"><span>LÀM MỜ</span><input type="range" id="bgBlur" min="0" max="30" value="0" aria-label="Làm mờ hình nền"><span id="bgBlurV">0</span></div>
     <div id="bgIdleRow"><span>ẨN GIAO DIỆN SAU</span><input type="number" id="idleSec" min="1" max="600" step="1" value="10" inputmode="numeric" aria-label="Số giây để yên trước khi ẩn giao diện"><span>GIÂY</span><button type="button" id="idleNow" class="alt" aria-label="Ẩn giao diện ngay">👁 Ẩn ngay</button></div>
@@ -4043,7 +4060,7 @@ lbShow();
     else { put('musOn', 0); au.pause(); }
   };
   $('musOpen').onclick = () => { const p = $('musPanel'); p.hidden = !p.hidden; $('musOpen').setAttribute('aria-expanded', !p.hidden); };
-  $('musPlay').onclick = mini.onclick = toggle;
+  $('musPlay').onclick = toggle;
   $('musNext').onclick = () => load(nextFrom(cur), !au.paused);
   $('musVol').oninput = e => { au.volume = e.target.value / 100; put('musVol', e.target.value); syncVol(); };
   $('musFile').onchange = async e => {
@@ -4110,7 +4127,14 @@ lbShow();
   /* ⌨️ phím Space: đổi nhạc nhanh (giữ nguyên đang phát hay đang dừng), theo đúng luật nút lặp lại */
   const spaceOk = e => e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.altKey && cur >= 0
     && !(e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable));
-  addEventListener('keydown', e => { if (!spaceOk(e)) return; e.preventDefault(); if (!e.repeat) advance(!au.paused); });
+  /* bấm 1 lần = đổi bài, bấm 2 lần liền (trong 0,3 giây) = tạm dừng / phát tiếp */
+  const DBL_MS = 300;
+  const dbl = (once, twice) => { let t = 0; return () => { if (t){ clearTimeout(t); t = 0; twice(); } else t = setTimeout(() => { t = 0; once(); }, DBL_MS); }; };
+  const spaceHit = dbl(() => advance(!au.paused), () => toggle());
+  addEventListener('keydown', e => { if (!spaceOk(e)) return; e.preventDefault(); if (!e.repeat) spaceHit(); });
+  /* nút nhạc nổi trên điện thoại: chạm 1 lần = tạm dừng / phát tiếp, chạm 2 lần liền = đổi bài */
+  mini.style.touchAction = 'manipulation';
+  mini.onclick = dbl(() => toggle(), () => { if (cur >= 0) advance(!au.paused); });
   addEventListener('keyup', e => { if (spaceOk(e)) e.preventDefault(); });   // chặn Space bấm nhầm nút đang được chọn
   paint();
   try {
@@ -4941,43 +4965,100 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
   const wipe = () => { mem = null; return idb('readwrite', s => s.delete(KEY)).catch(() => {}); };
   /* lớp chứa ảnh/video, có thể xoay 0/90/180/270° */
   const SVGI = { rot: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.6-3.7"/><path d="M13.4 2.4v2.8h-2.8"/></svg>', expand: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg>', shrink: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4"/></svg>', sun: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.7"/><path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M3.4 12.6l1.2-1.2M11.4 4.6l1.2-1.2"/></svg>', moon: '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></svg>' };
-  const lay = el => { let l = el.querySelector('#appBgL'); if (!l){ l = document.createElement('div'); l.id = 'appBgL'; l.style.cssText = 'position:absolute;background-position:center;background-repeat:no-repeat;pointer-events:none'; el.prepend(l); } return l; };
+  const lay = el => { let l = el.querySelector(':scope > .bgL'); if (!l){ l = document.createElement('div'); l.className = 'bgL'; if (el.id === 'appBg') l.id = 'appBgL'; l.style.cssText = 'position:absolute;background-position:center;background-repeat:no-repeat;pointer-events:none'; el.prepend(l); } return l; };
   const getRot = () => { try { return ((+localStorage.getItem('ontn_bgrot') || 0) % 360 + 360) % 360; } catch (e) { return 0; } };
-  function setRot(d){
-    const el = $('appBg'), rb = $('bgRot'); if (rb) rb.innerHTML = SVGI.rot + 'Xoay ' + d + '°';
+  /* Căn ảnh: pos.x / pos.y từ -1 đến 1 (-1 = sát mép trái / trên, 1 = sát mép phải / dưới), pos.z = mức phóng to 1–4 lần.
+     Khung xem trước và hình nền thật dùng chung một cách tính nên nhìn giống hệt nhau. */
+  let nat = null;   // kích thước gốc của ảnh / video đang dùng
+  const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+  const getPos = () => { try { const p = JSON.parse(localStorage.getItem('ontn_bgpos') || 'null') || {}; return { x: clampN(+p.x || 0, -1, 1), y: clampN(+p.y || 0, -1, 1), z: clampN(+p.z || 1, 1, 4) }; } catch (e) { return { x: 0, y: 0, z: 1 }; } };
+  let pos = getPos();
+  const savePos = () => { try { localStorage.setItem('ontn_bgpos', JSON.stringify(pos)); } catch (e) {} };
+  const geom = el => {
+    const d = getRot(), W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, sw = d === 90 || d === 270;
+    const LW = sw ? H : W, LH = sw ? W : H, g = { d, W, H, LW, LH };
+    if (nat){ const s = (getFit() === 'cover' ? Math.max(LW / nat.w, LH / nat.h) : Math.min(LW / nat.w, LH / nat.h)) * pos.z;
+      g.iw = nat.w * s; g.ih = nat.h * s; g.sx = Math.max(0, (g.iw - LW) / 2); g.sy = Math.max(0, (g.ih - LH) / 2); }
+    return g;
+  };
+  function place(el){
     if (!el) return;
-    const l = lay(el), W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, sw = d === 90 || d === 270;
-    l.style.left = '50%'; l.style.top = '50%';
-    l.style.width = (sw ? H : W) + 'px'; l.style.height = (sw ? W : H) + 'px';
-    l.style.transform = 'translate(-50%,-50%) rotate(' + d + 'deg)';
+    const l = lay(el), g = geom(el), v = l.querySelector('video'), fit = getFit();
+    l.style.left = '50%'; l.style.top = '50%'; l.style.width = g.LW + 'px'; l.style.height = g.LH + 'px';
+    l.style.transform = 'translate(-50%,-50%) rotate(' + g.d + 'deg)';
+    el.style.backgroundColor = fit === 'contain' ? '#000' : '';
+    if (!nat){   // chưa biết kích thước ảnh: tạm hiện theo chế độ khung
+      l.style.backgroundSize = fit; l.style.backgroundPosition = 'center';
+      if (v){ v.style.left = v.style.top = '0'; v.style.width = v.style.height = '100%'; v.style.objectFit = fit; }
+      return;
+    }
+    const ox = (g.LW - g.iw) / 2 + pos.x * g.sx, oy = (g.LH - g.ih) / 2 + pos.y * g.sy;
+    if (v){ v.style.objectFit = 'fill'; v.style.left = ox + 'px'; v.style.top = oy + 'px'; v.style.width = g.iw + 'px'; v.style.height = g.ih + 'px'; }
+    else { l.style.backgroundSize = g.iw + 'px ' + g.ih + 'px'; l.style.backgroundPosition = ox + 'px ' + oy + 'px'; }
+  }
+  function syncZoom(){
+    const z = $('bgZoom'); if (!z) return;
+    z.value = Math.round(pos.z * 100); z.style.setProperty('--v', ((pos.z - 1) / 3 * 100) + '%'); $('bgZoomV').textContent = Math.round(pos.z * 100) + '%';
+  }
+  function renderAll(){ place($('appBg')); place($('bgPrevIn')); syncZoom(); }
+  const setPos = p => { pos = { x: clampN(p.x, -1, 1), y: clampN(p.y, -1, 1), z: clampN(p.z, 1, 4) }; savePos(); renderAll(); };
+  function blurPrev(v){   // khung xem trước làm mờ theo tỉ lệ thu nhỏ so với màn hình thật
+    const el = $('bgPrevIn'), box = $('bgPrevBox'); if (!el || !box) return;
+    const b = v * (box.clientWidth || 1) / innerWidth;
+    el.style.filter = b > 0.05 ? 'blur(' + b + 'px)' : ''; el.style.inset = (-2 * b) + 'px';
+  }
+  function fitPrev(){   // khung xem trước cùng tỉ lệ với màn hình
+    const wrap = $('bgPrev'), box = $('bgPrevBox'); if (!wrap || wrap.hidden) return;
+    const a = innerWidth / innerHeight, avail = Math.max(120, wrap.clientWidth - 4), w = Math.min(avail, 460, Math.max(140, innerHeight * .5) * a);
+    box.style.width = w + 'px'; box.style.height = (w / a) + 'px';
+    blurPrev(getBlur()); renderAll();
+  }
+  function setRot(d){
+    const rb = $('bgRot'); if (rb) rb.innerHTML = SVGI.rot + 'Xoay ' + d + '°';
+    renderAll();
   }
   if ($('bgRot')) $('bgRot').onclick = () => { const d = (getRot() + 90) % 360; try { localStorage.setItem('ontn_bgrot', String(d)); } catch (e) {} setRot(d); };
-  addEventListener('resize', () => setRot(getRot()));
-  function apply(blob){
-    let el = $('appBg');
-    if (url){ URL.revokeObjectURL(url); url = null; }
-    if (!blob){ if (el) el.remove(); document.body.classList.remove('hasbg'); clr.hidden = true; return; }
-    if (!el){ el = document.createElement('div'); el.id = 'appBg'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
-    url = URL.createObjectURL(blob);
-    const isVid = !!(blob.type && blob.type.indexOf('video/') === 0);
-    let v = el.querySelector('video');
+  addEventListener('resize', () => { fitPrev(); renderAll(); });
+  function media(el, isVid){   // đặt ảnh / video vào một khung (nền thật hoặc khung xem trước)
+    const l = lay(el); let v = l.querySelector('video');
     if (isVid){
       /* nền động: video mp4 luôn TẮT TIẾNG, lặp vô hạn, phủ kín màn hình */
-      lay(el).style.backgroundImage = 'none';
+      l.style.backgroundImage = 'none';
       if (!v){
         v = document.createElement('video');
         v.muted = true; v.defaultMuted = true; v.volume = 0; v.loop = true; v.autoplay = true; v.playsInline = true; v.disablePictureInPicture = true;
         v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-        v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-        lay(el).appendChild(v);
+        v.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;pointer-events:none';
+        v.addEventListener('loadedmetadata', () => { if (!nat && v.videoWidth){ nat = { w: v.videoWidth, h: v.videoHeight }; renderAll(); } });
+        l.appendChild(v);
       }
       v.src = url; v.muted = true;
       const pp = v.play(); if (pp && pp.catch) pp.catch(() => {});
     } else {
       if (v) v.remove();
-      lay(el).style.backgroundImage = 'url("' + url + '")';
+      l.style.backgroundImage = 'url("' + url + '")';
     }
-    document.body.classList.add('hasbg'); clr.hidden = false; setBlur(getBlur()); setFit(getFit()); setRot(getRot());
+  }
+  function apply(blob){
+    let el = $('appBg'); const pin = $('bgPrevIn');
+    if (url){ URL.revokeObjectURL(url); url = null; }
+    nat = null;
+    if (!blob){
+      if (el) el.remove();
+      const pl = pin.querySelector(':scope > .bgL'); if (pl) pl.remove();
+      $('bgPrev').hidden = true; document.body.classList.remove('hasbg'); clr.hidden = true; return;
+    }
+    if (!el){ el = document.createElement('div'); el.id = 'appBg'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
+    url = URL.createObjectURL(blob);
+    const isVid = !!(blob.type && blob.type.indexOf('video/') === 0);
+    media(el, isVid); media(pin, isVid);
+    $('bgPrev').hidden = false;
+    document.body.classList.add('hasbg'); clr.hidden = false; setBlur(getBlur()); setFit(getFit()); setRot(getRot()); fitPrev();
+    if (!isVid){
+      const im = new Image(), mine = url;
+      im.onload = () => { if (url === mine){ nat = { w: im.naturalWidth, h: im.naturalHeight }; renderAll(); } };
+      im.src = url;
+    }
   }
   /* ảnh nhỏ hơn 3840px: giữ nguyên bản gốc; lớn hơn thì thu về 3840px (chất lượng 95%) */
   function shrink(f){
@@ -4994,11 +5075,9 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
   /* Hiện đủ khung (contain, không bị cắt) <-> Lấp đầy (cover, có thể cắt mép) */
   const getFit = () => { try { return localStorage.getItem('ontn_bgfit') === 'cover' ? 'cover' : 'contain'; } catch (e) { return 'contain'; } };
   const setFit = m => {
-    const el = $('appBg'), fb = $('bgFit');
+    const fb = $('bgFit');
     if (fb) fb.innerHTML = m === 'contain' ? SVGI.expand + 'Lấp đầy' : SVGI.shrink + 'Vừa khung';
-    if (!el) return;
-    lay(el).style.backgroundSize = m; el.style.backgroundColor = m === 'contain' ? '#000' : '';
-    const v = el.querySelector('video'); if (v) v.style.objectFit = m;
+    renderAll();
   };
   if ($('bgFit')) $('bgFit').onclick = () => { const m = getFit() === 'contain' ? 'cover' : 'contain'; try { localStorage.setItem('ontn_bgfit', m); } catch (e) {} setFit(m); };
   const setDim = off => { document.body.classList.toggle('nodim', off); const b = $('bgDim'); if (b) b.innerHTML = off ? SVGI.moon + 'Bật tối' : SVGI.sun + 'Bỏ tối'; };
@@ -5006,11 +5085,11 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
   if ($('bgDim')) $('bgDim').onclick = () => { const off = !document.body.classList.contains('nodim'); try { localStorage.setItem('ontn_bgdim', off ? '1' : '0'); } catch (e) {} setDim(off); };
   setDim(getDim()); setFit(getFit());
   const panel = $('bgPanel'), blur = $('bgBlur');
-  const setBlur = v => { blur.value = v; blur.style.setProperty('--v', (v / 30 * 100) + '%'); $('bgBlurV').textContent = v; const el = $('appBg'); if (el){ el.style.filter = v > 0 ? 'blur(' + v + 'px)' : ''; el.style.inset = (-2 * v) + 'px'; } };
+  const setBlur = v => { blur.value = v; blur.style.setProperty('--v', (v / 30 * 100) + '%'); $('bgBlurV').textContent = v; const el = $('appBg'); if (el){ el.style.filter = v > 0 ? 'blur(' + v + 'px)' : ''; el.style.inset = (-2 * v) + 'px'; } blurPrev(v); renderAll(); };
   const getBlur = () => { try { return +localStorage.getItem('ontn_bgblur') || 0; } catch (e) { return 0; } };
   blur.oninput = () => { setBlur(+blur.value); try { localStorage.setItem('ontn_bgblur', blur.value); } catch (e) {} };
   setBlur(getBlur());
-  const show = on => { panel.hidden = !on; pick.setAttribute('aria-expanded', on); };
+  const show = on => { panel.hidden = !on; pick.setAttribute('aria-expanded', on); if (on) fitPrev(); };
   pick.onclick = () => { show(panel.hidden); if (!panel.hidden){ $('musPanel').hidden = true; $('musOpen').setAttribute('aria-expanded', false); } };
   $('musOpen').addEventListener('click', () => show(false));
   $('bgAdd').onclick = () => file.click();
@@ -5020,9 +5099,40 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
     try {
       const isVid = (f.type && f.type.indexOf('video/') === 0) || /\.mp4$/i.test(f.name);
       const b = isVid ? f.slice(0, f.size, 'video/mp4') : await shrink(f);   /* video giữ nguyên, ảnh thì thu nhỏ */
+      pos = { x: 0, y: 0, z: 1 }; savePos();   /* ảnh mới: căn lại giữa, chưa phóng to */
       apply(b); await save(b);
     } catch (e) { alert('Không đặt được hình nền: ' + e.message); }
   };
+  /* 🖐 khung xem trước: kéo để căn đoạn ảnh, cuộn chuột / chụm 2 ngón / thanh trượt để phóng to */
+  (function(){
+    const box = $('bgPrevBox'), pts = new Map(); if (!box) return;
+    const pan = (dx, dy) => {   // dx, dy: pixel trên màn hình
+      if (!nat) return;
+      let g = geom($('bgPrevIn'));
+      if (getFit() === 'contain' && g.sx < 1 && g.sy < 1){ try { localStorage.setItem('ontn_bgfit', 'cover'); } catch (e) {} setFit('cover'); g = geom($('bgPrevIn')); }   // đang "vừa khung" thì không có gì để kéo: tự chuyển sang lấp đầy
+      const d = g.d, lx = d === 0 ? dx : d === 90 ? dy : d === 180 ? -dx : -dy, ly = d === 0 ? dy : d === 90 ? -dx : d === 180 ? -dy : dx;
+      setPos({ x: pos.x + (g.sx >= 1 ? lx / g.sx : 0), y: pos.y + (g.sy >= 1 ? ly / g.sy : 0), z: pos.z });
+    };
+    box.addEventListener('pointerdown', e => { if (!nat || (e.pointerType === 'mouse' && e.button)) return; try { box.setPointerCapture(e.pointerId); } catch (x) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); e.preventDefault(); });
+    box.addEventListener('pointermove', e => {
+      const p = pts.get(e.pointerId); if (!p) return;
+      if (pts.size === 1) pan(e.clientX - p.x, e.clientY - p.y);
+      else if (pts.size === 2){
+        const [a, b] = [...pts.entries()], other = e.pointerId === a[0] ? b[1] : a[1];
+        const was = Math.hypot(a[1].x - b[1].x, a[1].y - b[1].y), now = Math.hypot(e.clientX - other.x, e.clientY - other.y);
+        if (was > 8) setPos({ x: pos.x, y: pos.y, z: pos.z * now / was });
+      }
+      p.x = e.clientX; p.y = e.clientY;
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => box.addEventListener(t, e => pts.delete(e.pointerId)));
+    box.addEventListener('wheel', e => { if (!nat) return; e.preventDefault(); setPos({ x: pos.x, y: pos.y, z: pos.z * Math.exp(-e.deltaY * 0.0015) }); }, { passive: false });
+    box.addEventListener('keydown', e => {   // phím mũi tên cũng căn được ảnh
+      const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!k) return;
+      e.preventDefault(); e.stopPropagation(); pan(k[0] * 12, k[1] * 12);
+    });
+    $('bgZoom').oninput = e => setPos({ x: pos.x, y: pos.y, z: e.target.value / 100 });
+    $('bgPos').onclick = () => setPos({ x: 0, y: 0, z: 1 });
+  })();
   clr.onclick = async () => { apply(null); await wipe(); };
   load().then(b => { if (b) apply(b); });
   /* một số trình duyệt chặn tự phát: chạm lần đầu hoặc quay lại tab thì phát tiếp (vẫn không tiếng) */
