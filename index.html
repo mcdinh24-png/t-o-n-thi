@@ -788,7 +788,7 @@ body.slow2on h1,body.slow2on p.sub{color:#e6f1ff;text-shadow:0 0 10px rgba(0,0,0
 
 <section id="arrange" class="card" hidden>
   <div class="bhead"><h2>🎴 Xếp thẻ</h2><span class="artimer" id="arTime">⏱ 30s</span>
-    <div class="row" style="flex-basis:100%;margin:0"><button type="button" id="arReset" class="alt">Đặt lại</button><button type="button" id="arGo">⏭️ Bỏ qua / Bắt đầu ngay</button></div></div>
+    <div class="row" style="flex-basis:100%;margin:0"><button type="button" id="arReset" class="alt">🏠 Về trang chủ</button><button type="button" id="arGo">⏭️ Bỏ qua / Bắt đầu ngay</button></div></div>
   <div class="arbar"><i id="arBar"></i></div>
   <p class="hint" style="margin:6px 0 0">Chọn thẻ theo thứ tự bạn muốn. 3 thẻ chọn đầu được gán với phím Q, W, E để bấm nhanh trong trận; các thẻ chọn sau xếp hàng chờ (1, 2, 3...) và tự thế chỗ khi thẻ ở Q, W, E dùng hết. Bấm lại thẻ đã chọn để bỏ chọn. Thẻ chưa chọn nằm phía sau theo thứ tự mặc định. Hết 30 giây bài sẽ tự bắt đầu.</p>
   <div id="arList"></div>
@@ -1399,7 +1399,7 @@ function iceCleave(b, delay){
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ b.classList.add('gone'); return; }
   setTimeout(() => {
     if (!b.isConnected) return;
-    iceStorm();
+    iceStorm(); { const rt = document.documentElement; rt.classList.add('zw-clip'); setTimeout(() => rt.classList.remove('zw-clip'), 4800); }   /* khung hiệu ứng rộng hơn màn hình điện thoại: chặn tràn ngang */
     const r = b.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height), mx = 90, top = 80, bot = 280, W = w + mx*2, H = h + top + bot, d = Math.min(devicePixelRatio || 1, 1.5);   /* màn nét cao không cần vẽ nét gấp 2-3 lần */
     const cv = document.createElement('canvas'); cv.className = 'sk-fx ice-fx'; cv.setAttribute('aria-hidden','true');
     cv.width = W*d; cv.height = H*d;
@@ -3382,7 +3382,7 @@ $('giveup').onclick = e => {
   show('start');
 };
 $('arGo').onclick = beginQuiz;
-$('arReset').onclick = () => { cardOrder = []; buildArrange(); };
+$('arReset').onclick = () => { clearInterval(arTimer); cardOrder = []; show('start'); };   /* về trang chủ: phải dừng đồng hồ xếp thẻ, nếu không hết 30s sẽ tự nhảy vào bài */
 $('again').onclick = () => { show('start'); };
 $('redo').onclick = () => start(shuffle(wrong.map(w => w.q)), round + 1);
 document.addEventListener('keydown', e => {
@@ -6069,6 +6069,7 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
   const R = (a, b) => a + Math.random() * (b - a), ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
   const cl = x => Math.max(0, Math.min(1, x));
   const calmMQ = matchMedia('(prefers-reduced-motion: reduce)');
+  const LITE = matchMedia('(hover:none) and (pointer:coarse)').matches;   /* điện thoại/máy bảng cảm ứng: vẽ nhẹ hơn cho đỡ giật */
   const shake = (x, y) => { const q = document.getElementById('quiz'); if (q) q.style.translate = x || y ? x + 'px ' + y + 'px' : ''; };
   const sm = x => x*x*(3 - 2*x);
   /* mốc thời gian (giây, tính từ lúc bắt đầu gắn lại): đá ráp xong → nét nứt sáng vàng → tan thành bụi vàng bay lên, để lại tường liền → mờ đi rồi kết thúc */
@@ -6181,7 +6182,7 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
     if (!cv || !q || q.hidden){ stop(); return; }
     shake(0, 0);
     box = q.getBoundingClientRect();
-    const c = cv.getContext('2d'), d = Math.min(devicePixelRatio || 1, 2);   /* màn 3x không cần vẽ 9 lần số điểm ảnh */
+    const c = cv.getContext('2d'), d = LITE ? 1 : Math.min(devicePixelRatio || 1, 2);   /* màn 3x không cần vẽ 9 lần số điểm ảnh */
     if (W !== innerWidth || H !== innerHeight){ W = innerWidth; H = innerHeight; cv.width = W*d; cv.height = H*d; }
     c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,W,H);
     const t = (now - t0)/1000, h = healAt ? (now - healAt)/1000 : -1;
@@ -6220,8 +6221,8 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
           .sort((u,v) => v.z - u.z).forEach(w => poly(w.v, p.cS[w.n % 3], al));
       }
       poly(F, p.cF, al);
-      if (ga > .01){ c.globalCompositeOperation = 'lighter'; c.shadowColor = '#ffc51f'; c.shadowBlur = 24 + Math.sin(t*14 + p.ph)*9;
-        poly(F, '#ffbe1e', .3*ga*fade); c.globalAlpha = 1; c.strokeStyle = `rgba(255,205,50,${ga*fade})`; c.lineWidth = 4; c.stroke(); }
+      if (ga > .01){ c.globalCompositeOperation = 'lighter'; if (!LITE){ c.shadowColor = '#ffc51f'; c.shadowBlur = 24 + Math.sin(t*14 + p.ph)*9; }   /* shadowBlur rất nặng trên điện thoại */
+        poly(F, '#ffbe1e', .3*ga*fade); if (LITE){ c.globalAlpha = .3*ga*fade; c.lineWidth = 9; c.strokeStyle = '#ffc51f'; c.stroke(); } c.globalAlpha = 1; c.strokeStyle = `rgba(255,205,50,${ga*fade})`; c.lineWidth = 4; c.stroke(); }
       c.restore();
     });
     /* nét nứt sáng vàng, rồi hóa thành hạt bụi vàng bay lên */
@@ -6254,7 +6255,7 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
       if (e < .22 && !calm){ c.globalAlpha = .75*(1 - e/.22); c.fillStyle = '#fff6e8'; c.fillRect(0,0,W,H); }
       [0, .12].forEach(d => { const v = cl((e - d)/.55); if (v > 0 && v < 1){ c.globalAlpha = 1 - v; c.strokeStyle = d ? '#ff8fc0' : '#fff3c4';
         c.lineWidth = 22*(1 - v) + 1; c.beginPath(); c.arc(cx, cy, big*.9*(1 - Math.pow(1 - v, 3)), 0, 6.3); c.stroke(); } });
-      for (let i = 0; i < 90; i++){
+      for (let i = 0; i < (LITE ? 45 : 90); i++){
         const r1 = Math.abs(Math.sin(i*91.7)), r2 = Math.abs(Math.sin(i*47.3)), an = i*2.4;
         const d = big*(.25 + .75*r1)*(1 - Math.exp(-4*e)), x = cx + Math.cos(an)*d, y = cy + Math.sin(an)*d + 420*e*e*r2;
         c.globalAlpha = q1;
@@ -6268,12 +6269,12 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
     if (h < 0 && e >= 0 && e < 2.6){
       const rnd = n => { const v = Math.sin(n*127.1)*43758.5; return v - Math.floor(v); };
       c.save();
-      for (let i = 0; i < 28; i++){
+      for (let i = 0; i < (LITE ? 14 : 28); i++){
         const u = cl((e - rnd(i)*.3)/2), x = box.left + box.width*rnd(i + 40) + (rnd(i + 80) - .5)*90*u;
         const y = box.top + box.height*(.45 + .6*rnd(i + 120)) - 50*u*rnd(i + 160);
         smoke(c, i, x, y, 45 + 120*u*(.5 + rnd(i + 200)), .6*Math.sin(Math.PI*u));
       }
-      for (let i = 0; i < 80; i++){
+      for (let i = 0; i < (LITE ? 40 : 80); i++){
         const u = e - rnd(i + 7)*.8; if (u <= 0) continue;
         const x = box.left + box.width*rnd(i + 300) + (rnd(i + 400) - .5)*120*u;
         const y = box.top + box.height*rnd(i + 500) + 40*u + 380*u*u, z = 2 + 7*rnd(i + 600);
@@ -6285,7 +6286,7 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
     }
     if (h >= 0 && h < 3.6){
       const cx = box.left + box.width/2, cy = box.top + box.height/2;
-      for (let i = 0; i < 22; i++){
+      for (let i = 0; i < (LITE ? 12 : 22); i++){
         const q0 = h*9 + i*.29, u = q0 % 1, n = Math.floor(q0), left = i % 2 === 0;
         const r1 = Math.abs(Math.sin(n*91.7 + i*13.3)), r2 = Math.abs(Math.sin(n*47.1 + i*5.7));
         const tx = cx + (r1 - .5)*box.width*.8, ty = cy + (r2 - .5)*box.height*.85;
