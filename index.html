@@ -6070,6 +6070,7 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
 /* ===== Gân cốt sắt: khung vỡ thành mảng tường; chọn sai thì quyền đá đấm dồn, hào quang vàng ghép tường lại ===== */
 (() => {
   let cv = null, raf = 0, P = [], t0 = 0, healAt = 0, W = 0, H = 0, box = null;
+  let boxDirty = true, shaking = false, ro = null, scale = 1, ema = 16, lastT = 0, lastAdj = 0, cd = 0;   /* box chỉ đo lại khi cuộn/đổi cỡ; scale tự hạ độ nét khi máy chậm */
   const R = (a, b) => a + Math.random() * (b - a), ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
   const cl = x => Math.max(0, Math.min(1, x));
   const calmMQ = matchMedia('(prefers-reduced-motion: reduce)');
@@ -6077,14 +6078,23 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
   const shake = (x, y) => { const q = document.getElementById('quiz'); if (q) q.style.translate = x || y ? x + 'px ' + y + 'px' : ''; };
   const sm = x => x*x*(3 - 2*x);
   /* mốc thời gian (giây, tính từ lúc bắt đầu gắn lại): đá ráp xong → nét nứt sáng vàng → tan thành bụi vàng bay lên, để lại tường liền → mờ đi rồi kết thúc */
-  const T_LIT = 3.45, T_DUST = 4.1, T_FADE = 5.35, T_END = 5.85;
+  const T_LIT = 3.45, T_DUST = 4.1, T_FADE = 5.35, T_END = 5.7;   /* đá gắn xong (3.6s) → nét nứt vàng sáng → tại T_DUST bức tường tan để lộ bảng câu hỏi, đúng lúc đốm vàng nổ lên */
   /* lúc đá đang gắn lại thì không bấm được, nên giữ đồng hồ đứng yên (dùng chung cờ fxHold với hoạt ảnh Niết bàn) */
   let held = false;
   const hold = on => {
     if (on && !held){ try { gnow(); } catch (e) {} fxHold = true; held = true; }
     else if (!on && held){ held = false; if (!document.getElementById('phxFx')){ try { gnow(); } catch (e) {} fxHold = false; } }
   };
-  const stop = () => { shake(0, 0); cancelAnimationFrame(raf); if (cv) cv.remove(); cv = null; healAt = 0; hold(false); };
+  /* đo khung câu hỏi (getBoundingClientRect) mỗi khung hình sẽ ép trình duyệt tính lại bố cục: chỉ đo khi thật sự có thay đổi */
+  const markDirty = () => { boxDirty = true; };
+  const watch = q => { addEventListener('resize', markDirty); addEventListener('scroll', markDirty, true);
+    if (window.ResizeObserver){ ro = new ResizeObserver(markDirty); ro.observe(q); } q.style.willChange = 'translate'; };
+  const unwatch = () => { removeEventListener('resize', markDirty); removeEventListener('scroll', markDirty, true);
+    if (ro){ ro.disconnect(); ro = null; } const q = document.getElementById('quiz'); if (q) q.style.willChange = ''; };
+  const stop = () => { shake(0, 0); shaking = false; unwatch(); cancelAnimationFrame(raf); if (cv) cv.remove(); cv = null; healAt = 0; hold(false); };
+  /* bảng số ngẫu nhiên dựng sẵn thay cho Math.sin mỗi hạt mỗi khung */
+  const RT = new Float32Array(4096); for (let i = 0; i < 4096; i++){ const v = Math.sin(i*127.1)*43758.5; RT[i] = v - Math.floor(v); }
+  const RND = n => RT[n & 4095];
   function build(){
     const nx = 6, ny = 6, w = box.width, h = box.height;
     const pt = [];
@@ -6184,10 +6194,11 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
   function draw(now){
     const q = document.getElementById('quiz');
     if (!cv || !q || q.hidden){ stop(); return; }
-    shake(0, 0);
-    box = q.getBoundingClientRect();
-    const c = cv.getContext('2d'), d = LITE ? 1 : Math.min(devicePixelRatio || 1, 2);   /* màn 3x không cần vẽ 9 lần số điểm ảnh */
-    if (W !== innerWidth || H !== innerHeight){ W = innerWidth; H = innerHeight; cv.width = W*d; cv.height = H*d; }
+    if (boxDirty || !box){ if (shaking){ shake(0, 0); shaking = false; } box = q.getBoundingClientRect(); boxDirty = false; }
+    /* máy chậm (khung hình > 24ms) thì hạ dần độ nét canvas, tối thiểu 60% */
+    if (lastT){ const dt = now - lastT; if (dt < 120) ema += (dt - ema)*.1; if (ema > 24 && scale > .6 && now - lastAdj > 500){ scale = Math.max(.6, scale*.8); lastAdj = now; ema = 16; } } lastT = now;
+    const c = cv.getContext('2d'), d = (LITE ? 1 : Math.min(devicePixelRatio || 1, 1.5))*scale;   /* màn 3x không cần vẽ 9 lần số điểm ảnh */
+    if (W !== innerWidth || H !== innerHeight || cd !== d){ W = innerWidth; H = innerHeight; cd = d; cv.width = Math.round(W*d); cv.height = Math.round(H*d); }
     c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,W,H);
     const t = (now - t0)/1000, h = healAt ? (now - healAt)/1000 : -1;
     if (h >= T_END){ stop(); return; }
@@ -6199,7 +6210,8 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
     const u0 = cl((t - .25)/.45) - 1, out = t < .25 ? 0 : 1 + 2.9*u0*u0*u0 + 1.9*u0*u0;
     const ca = fade*(1 - lit), ga = aura*(1 - lit);   /* ca: viền nứt tối, ga: ánh vàng quanh mảnh; nhường chỗ cho nét sáng */
     /* tường liền một màu (không bóng): lót dưới các mảnh, hiện rõ dần khi nét nứt tan */
-    if (seal > 0){ c.save(); c.globalAlpha = .97*fade; c.fillStyle = 'hsl(30,14%,46%)'; c.fillRect(box.left, box.top, box.width, box.height); c.restore(); }
+    if (false){ c.save(); c.globalAlpha = .97*fade;   /* bỏ lớp tường liền che bảng: tường tan thẳng ra bảng cùng lúc với đốm vàng */
+     c.fillStyle = 'hsl(30,14%,46%)'; c.fillRect(box.left, box.top, box.width, box.height); c.restore(); }
     if (seal < 1) P.forEach(p => {
       const m = out*(1 - back), bob = Math.sin(t*1.6 + p.ph)*5*m;
       const size = 1 - (1 - p.k)*m;
@@ -6225,8 +6237,8 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
           .sort((u,v) => v.z - u.z).forEach(w => poly(w.v, p.cS[w.n % 3], al));
       }
       poly(F, p.cF, al);
-      if (ga > .01){ c.globalCompositeOperation = 'lighter'; if (!LITE){ c.shadowColor = '#ffc51f'; c.shadowBlur = 24 + Math.sin(t*14 + p.ph)*9; }   /* shadowBlur rất nặng trên điện thoại */
-        poly(F, '#ffbe1e', .3*ga*fade); if (LITE){ c.globalAlpha = .3*ga*fade; c.lineWidth = 9; c.strokeStyle = '#ffc51f'; c.stroke(); } c.globalAlpha = 1; c.strokeStyle = `rgba(255,205,50,${ga*fade})`; c.lineWidth = 4; c.stroke(); }
+      if (ga > .01){ c.globalCompositeOperation = 'lighter'; /* không dùng shadowBlur (rất nặng, 36 mảnh/khung): thay bằng nét dày mờ */
+        poly(F, '#ffbe1e', .3*ga*fade); { c.globalAlpha = .3*ga*fade; c.lineWidth = 9; c.strokeStyle = '#ffc51f'; c.stroke(); } c.globalAlpha = 1; c.strokeStyle = `rgba(255,205,50,${ga*fade})`; c.lineWidth = 4; c.stroke(); }
       c.restore();
     });
     /* nét nứt sáng vàng, rồi hóa thành hạt bụi vàng bay lên */
@@ -6235,7 +6247,7 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
       c.save(); c.globalCompositeOperation = 'lighter'; c.lineJoin = 'round';
       if (seal < 1) [[7, '#ffae00', .35], [2.2, '#fff0a8', 1]].forEach(([w, col, a]) => {
         c.globalAlpha = a*lit*(1 - seal); c.lineWidth = w; c.strokeStyle = col; P.forEach(p => { path(p); c.stroke(); }); });
-      const rnd = n => { const v = Math.sin(n*127.1)*43758.5; return v - Math.floor(v); };
+      const rnd = RND;
       let n = 0;
       P.forEach(p => p.v.forEach((a, i) => { const b = p.v[(i+1) % p.v.length];
         for (let k = 0; k < 3; k++){
@@ -6271,7 +6283,7 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
     }
     /* vụn tiếp tục rơi và bụi bốc lên sau cú nổ */
     if (h < 0 && e >= 0 && e < 2.6){
-      const rnd = n => { const v = Math.sin(n*127.1)*43758.5; return v - Math.floor(v); };
+      const rnd = RND;
       c.save();
       for (let i = 0; i < (LITE ? 14 : 28); i++){
         const u = cl((e - rnd(i)*.3)/2), x = box.left + box.width*rnd(i + 40) + (rnd(i + 80) - .5)*90*u;
@@ -6312,15 +6324,15 @@ body.idle > *:not(#appBg):not(#defBg):not(#idleVeil){opacity:0!important;transit
       c.drawImage(tx.el, cx - tx.w/2, y - tx.base, tx.w, tx.h);
     }
     const hit = h >= 0 && h < 3.6 ? 9 : (h < 0 && t > .25 && t < .95 ? 24*(.95 - t)/.7 : (h < 0 && t < .25 ? 3 : 0));
-    if (hit && !calmMQ.matches) shake(R(-hit,hit), R(-hit,hit));
+    if (hit && !calmMQ.matches){ shake(R(-hit,hit), R(-hit,hit)); shaking = true; } else if (shaking){ shake(0, 0); shaking = false; }
     raf = requestAnimationFrame(draw);
   }
   window.halfFxStart = function(burst = true){
     if (window.fxOff && fxOff.half) return;
     const q = document.getElementById('quiz'); if (!q || q.hidden) return;
     stop(); cv = document.createElement('canvas'); cv.setAttribute('aria-hidden','true');
-    cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60';
-    document.body.appendChild(cv); W = H = 0; box = q.getBoundingClientRect(); build();
+    cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;contain:strict';
+    document.body.appendChild(cv); W = H = 0; box = q.getBoundingClientRect(); boxDirty = false; shaking = false; scale = 1; ema = 16; lastT = 0; lastAdj = 0; cd = 0; watch(q); build();
     if (burst && window.sndHalf) sndHalf(false);
     t0 = performance.now() - (burst ? 0 : 2000); raf = requestAnimationFrame(draw);
   };
