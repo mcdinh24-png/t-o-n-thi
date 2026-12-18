@@ -1362,7 +1362,7 @@ function sukunaCleave(b, delay){
 function iceStorm(){
   if (document.querySelector('.ice-storm')) return;
   const cv = document.createElement('canvas'); cv.className = 'sk-fx ice-storm'; cv.setAttribute('aria-hidden','true');
-  cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:79;pointer-events:none';
+  cv.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;z-index:79;pointer-events:none;contain:strict';
   document.body.appendChild(cv);
   const c = cv.getContext('2d'), R = (a, z) => a + Math.random()*(z - a), cl = x => Math.max(0, Math.min(1, x));
   const W = innerWidth, H = innerHeight, S = .6, DUR = 5, t0 = performance.now();   /* bão tuyết vốn mờ, vẽ ở 60% độ phân giải rồi phóng ra cho nhẹ */
@@ -1401,10 +1401,14 @@ function iceCleave(b, delay){
     if (!b.isConnected) return;
     iceStorm(); { const rt = document.documentElement; rt.classList.add('zw-clip'); setTimeout(() => rt.classList.remove('zw-clip'), 4800); }   /* khung hiệu ứng rộng hơn màn hình điện thoại: chặn tràn ngang */
     const r = b.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height), mx = 90, top = 80, bot = 280, W = w + mx*2, H = h + top + bot, d = Math.min(devicePixelRatio || 1, 1.5);   /* màn nét cao không cần vẽ nét gấp 2-3 lần */
-    const cv = document.createElement('canvas'); cv.className = 'sk-fx ice-fx'; cv.setAttribute('aria-hidden','true');
+    const cv = document.createElement('canvas'); cv.className = 'ice-fx'; cv.setAttribute('aria-hidden','true');
     cv.width = W*d; cv.height = H*d;
-    cv.style.cssText = 'left:' + (r.left + scrollX - mx) + 'px;top:' + (r.top + scrollY - top) + 'px;width:' + W + 'px;height:' + H + 'px';
-    document.body.appendChild(cv);
+    /* canvas rộng hơn nút (mx hai bên) nên trên điện thoại sẽ tràn ngang → trình duyệt thu nhỏ cả trang.
+       Bọc trong khung overflow:hidden đúng bằng bề rộng màn hình để phần tràn bị cắt, không ảnh hưởng bố cục. */
+    const wrap = document.createElement('div'); wrap.className = 'sk-fx ice-wrap'; wrap.setAttribute('aria-hidden','true');
+    wrap.style.cssText = 'left:0;top:' + (r.top + scrollY - top) + 'px;width:' + document.documentElement.clientWidth + 'px;height:' + H + 'px;overflow:hidden;contain:paint';
+    cv.style.cssText = 'position:absolute;left:' + (r.left + scrollX - mx) + 'px;top:0;width:' + W + 'px;height:' + H + 'px';
+    wrap.appendChild(cv); document.body.appendChild(wrap);
     const c = cv.getContext('2d'), R = (a, z) => a + Math.random()*(z - a), cl = x => Math.max(0, Math.min(1, x));
     /* mặt băng: nhiễu nhiều lớp quyết định chỗ nào đóng trước, nên băng lấn từng mảng loang lổ từ mép vào */
     const G = Array.from({length: 1024}, Math.random), at = (x,y) => G[((y & 31) << 5) + (x & 31)], sm = v => v*v*(3 - 2*v);
@@ -1524,7 +1528,7 @@ function iceCleave(b, delay){
     const frame = now => {
       if (!cv.isConnected) return;
       const t = (now - t0)/1000;
-      if (t >= END || (!boomed && !b.isConnected)){ cv.remove(); return; }
+      if (t >= END || (!boomed && !b.isConnected)){ wrap.remove(); return; }
       c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,W,H); c.translate(mx, top);
       if (t < BOOM){
         const q = cl((t - .2)/(FREEZE - .2));
