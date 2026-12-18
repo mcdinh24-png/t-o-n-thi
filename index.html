@@ -110,6 +110,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .recmsg .note{background:var(--bg);color:var(--mute);border:1px solid var(--line);font-weight:500}
 .rcard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);margin-bottom:12px}
 .rcard h3{margin:0 0 8px;font-size:1rem}
+.rcard>summary{cursor:pointer;font-weight:700;font-size:1rem}
+.rcard[open]>summary{margin-bottom:8px}
 .rcard .rr{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line);font-size:.93rem}
 .rcard .rr:first-of-type{border-top:0}
 .rcard .rr b{font-variant-numeric:tabular-nums}
@@ -154,6 +156,10 @@ details.guide .tpl{margin:6px 0 4px;padding:9px 14px;border-radius:10px;border:2
 details.guide pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;font-size:.85rem;margin:8px 0}
 .badge{display:inline-block;font-size:.75rem;font-weight:700;color:var(--ok);border:1px solid var(--ok);border-radius:99px;padding:1px 10px;margin-left:8px;vertical-align:middle}
 .bkrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.holdbar{position:absolute;left:0;bottom:0;height:3px;width:0;border-radius:0 3px 3px 12px;background:var(--accent);transition:width 3s linear;pointer-events:none}
+.copyov{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.copyov button{padding:10px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--accentInk);font-weight:700}
+.copyov button.alt{background:transparent;color:var(--accent)}
 .bkrow button{padding:8px 16px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--accentInk);font-weight:700}
 .bkrow button.alt{background:transparent;color:var(--accent)}
 .bkrow button.del{background:transparent;color:var(--bad);border-color:var(--bad)}
@@ -595,6 +601,8 @@ body.kp .wrap,body.kp .sfx{visibility:hidden}
 #defBg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 50% 50%,#04132b 0%,#020d1f 62%)}
 #defBg canvas{position:absolute;left:50%;top:50%;width:min(80vmin,760px);height:min(80vmin,760px);transform:translate(-50%,-50%)}
 body.hasbg #defBg{display:none}
+body.nobgtmp #appBg{display:none}
+body.hasbg.nobgtmp #defBg{display:revert}
 body:not(.hasbg) :is(h1,p.sub){color:#eaf3ff;text-shadow:0 1px 8px #020d1f,0 0 3px #020d1f}
 /* có hình nền + bật "Làm mờ khung trong": các khung trong mờ + nhòe hậu cảnh để vẫn đọc rõ chữ; tắt thì khung đặc, ảnh chỉ hiện ở nền ngoài */
 body.hasbg:not(.noglass) :where(.card,.side,.sfx-pop,.bhead){background:color-mix(in srgb,var(--card) 60%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1)}
@@ -720,8 +728,8 @@ body.slow2on h1,body.slow2on p.sub{color:#e6f1ff;text-shadow:0 0 10px rgba(0,0,0
   <div class="bhead"><h2>📚 Bộ đề</h2><button class="back" id="bkback" type="button">← Về màn chính</button></div>
   <div id="bklist"></div>
   <button class="go" id="bkadd" type="button">+ Thêm bộ đề mới</button>
-  <div class="rcard" style="margin-top:14px">
-    <h3>🌐 Thư viện đề</h3>
+  <details class="rcard" id="libBox" style="margin-top:14px">
+    <summary>🌐 Thư viện đề</summary>
     <p class="hint"><b>Đăng đề</b></p>
     <p class="hint" id="lbWho"></p>
     <div class="lib"><select id="lbDeck" aria-label="Chọn bộ đề để đăng"></select><input id="lbNew" placeholder="Đặt mã đề (vd: mang-01)"></div>
@@ -731,7 +739,7 @@ body.slow2on h1,body.slow2on p.sub{color:#e6f1ff;text-shadow:0 0 10px rgba(0,0,0
     <div class="lib"><input id="lbName" placeholder="Tên người đăng"><input id="lbCode" placeholder="Mã đề"></div>
     <div class="bkrow"><button type="button" id="lbGet">⬇️ Lấy đề về máy</button></div>
     <p class="hint" id="lbMsg" role="status"></p>
-  </div>
+  </details>
   <p class="hint">Bộ đề bạn thêm được lưu ngay trên trình duyệt của thiết bị này, nên người khác mở trang sẽ không thấy. Mỗi bộ đề có kỉ lục riêng.</p>
 </section>
 
@@ -940,6 +948,7 @@ async function imgLoad(ids){
 }
 function imgGC(banks){                    // xoá ảnh không còn bộ đề nào dùng
   const used = new Set(); banks.forEach(b => (b.data || []).forEach(d => (d.img || []).forEach(id => used.add(id))));
+  try { const u = JSON.parse(localStorage.getItem('ontn_undo_del')); if (u && u.bank) (u.bank.data || []).forEach(d => (d.img || []).forEach(id => used.add(id))); } catch (e) {}   /* đề vừa xoá còn chờ khôi phục thì giữ ảnh lại */
   imgTx('readonly', st => st.getAllKeys()).then(keys => {
     const dead = (keys || []).filter(k => !used.has(k)); if (!dead.length) return;
     return imgTx('readwrite', st => { dead.forEach(k => st.delete(k)); return null; });
@@ -1356,21 +1365,23 @@ function iceStorm(){
   cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:79;pointer-events:none';
   document.body.appendChild(cv);
   const c = cv.getContext('2d'), R = (a, z) => a + Math.random()*(z - a), cl = x => Math.max(0, Math.min(1, x));
-  const W = cv.width = innerWidth, H = cv.height = innerHeight, DUR = 5, t0 = performance.now();
+  const W = innerWidth, H = innerHeight, S = .6, DUR = 5, t0 = performance.now();   /* bão tuyết vốn mờ, vẽ ở 60% độ phân giải rồi phóng ra cho nhẹ */
+  cv.width = Math.round(W*S); cv.height = Math.round(H*S);
   const dot = document.createElement('canvas'); dot.width = dot.height = 32;
   { const d = dot.getContext('2d'), g = d.createRadialGradient(16,16,0,16,16,16); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.45,'rgba(225,242,255,.6)'); g.addColorStop(1,'rgba(200,230,255,0)'); d.fillStyle = g; d.fillRect(0,0,32,32); }
-  const snow = Array.from({length: Math.min(1600, Math.round(W*H/550))}, () => ({ x: R(0,W), y: R(0,H), z: R(.2,1), ph: R(0,6.3) }));
-  const puff = Array.from({length: 26}, () => ({ x: R(0,W), y: R(0,H), r: R(60,170), v: R(.25,.7), a: R(.07,.18) }));
+  const snow = Array.from({length: Math.min(650, Math.round(W*H/1500))}, () => ({ x: R(0,W), y: R(0,H), z: R(.2,1), ph: R(0,6.3) }));
+  const puff = Array.from({length: 12}, () => ({ x: R(0,W), y: R(0,H), r: R(60,170), v: R(.25,.7), a: R(.07,.18) }));
+  const bgc = document.createElement('canvas'); bgc.width = cv.width; bgc.height = cv.height;
+  { const q = bgc.getContext('2d'); q.scale(S, S); const g = q.createRadialGradient(W/2, H/2, Math.min(W,H)*.25, W/2, H/2, Math.hypot(W,H)*.55);
+    g.addColorStop(0, 'rgba(110,170,230,.07)'); g.addColorStop(.6, 'rgba(60,120,190,.3)'); g.addColorStop(1, 'rgba(225,245,255,.8)'); q.fillStyle = g; q.fillRect(0,0,W,H); }
   let last = t0;
   const frame = now => {
     if (!cv.isConnected) return;
     const t = (now - t0)/1000, dt = Math.min(.05, (now - last)/1000); last = now;
     if (t >= DUR){ cv.remove(); return; }
     const k = cl(t/.5)*cl((DUR - t)/1);
-    c.clearRect(0,0,W,H);
-    const g = c.createRadialGradient(W/2, H/2, Math.min(W,H)*.25, W/2, H/2, Math.hypot(W,H)*.55);
-    g.addColorStop(0, 'rgba(110,170,230,' + .07*k + ')'); g.addColorStop(.6, 'rgba(60,120,190,' + .3*k + ')'); g.addColorStop(1, 'rgba(225,245,255,' + .8*k + ')');
-    c.fillStyle = g; c.fillRect(0,0,W,H);
+    c.setTransform(S,0,0,S,0,0); c.clearRect(0,0,W,H);
+    c.globalAlpha = k; c.drawImage(bgc, 0, 0, W, H); c.globalAlpha = 1;   /* nền xanh vẽ sẵn một lần, mỗi khung chỉ dán lại với độ đậm k */
     puff.forEach(p => { const x = ((p.x + t*W*p.v) % (W + p.r*2)) - p.r, y = p.y + Math.sin(t*2 + p.x)*40;   /* đám bụi tuyết cuộn theo gió */
       c.globalAlpha = p.a*k; c.drawImage(dot, x - p.r*1.6, y - p.r*.6, p.r*3.2, p.r*1.2); });
     snow.forEach(p => {
@@ -1389,7 +1400,7 @@ function iceCleave(b, delay){
   setTimeout(() => {
     if (!b.isConnected) return;
     iceStorm();
-    const r = b.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height), mx = 90, top = 80, bot = 280, W = w + mx*2, H = h + top + bot, d = devicePixelRatio || 1;
+    const r = b.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height), mx = 90, top = 80, bot = 280, W = w + mx*2, H = h + top + bot, d = Math.min(devicePixelRatio || 1, 1.5);   /* màn nét cao không cần vẽ nét gấp 2-3 lần */
     const cv = document.createElement('canvas'); cv.className = 'sk-fx ice-fx'; cv.setAttribute('aria-hidden','true');
     cv.width = W*d; cv.height = H*d;
     cv.style.cssText = 'left:' + (r.left + scrollX - mx) + 'px;top:' + (r.top + scrollY - top) + 'px;width:' + W + 'px;height:' + H + 'px';
@@ -1457,9 +1468,11 @@ function iceCleave(b, delay){
     /* tuyết bám thay cho tinh thể: nhiều cục tròn xốp chồng lên nhau, nhỏ dần về đầu */
     const puffs = gem.map(p => Array.from({length: 9}, (_, i) => { const u = i/8;
       return [p.len*u*.85 + R(-3,3), R(-.3,.3)*p.wd, p.wd*(.7 - .4*u)*R(.8,1.2)]; }));
-    const ball = (x, y, r) => { const g = c.createRadialGradient(x - r*.3, y - r*.4, r*.1, x, y, r);
+    const spr = document.createElement('canvas'); spr.width = spr.height = 64;   /* cục tuyết vẽ sẵn một lần, về sau chỉ dán lại */
+    { const q = spr.getContext('2d'), g = q.createRadialGradient(24, 21, 6, 32, 32, 32);
       g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.65,'rgba(244,248,252,.95)'); g.addColorStop(1,'rgba(218,228,240,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.3); c.fill(); };
+      q.fillStyle = g; q.fillRect(0, 0, 64, 64); }
+    const ball = (g, x, y, r) => g.drawImage(spr, x - r, y - r, r*2, r*2);
     /* gãy thành 2, 3 hoặc 4 khúc to, chỗ gãy lởm chởm */
     const nx = 2 + Math.floor(Math.random()*3), P = [], mote = [];
     const cuts = Array.from({length: nx + 1}, (_, i) => { const end = !i || i === nx, x = w*i/nx + (end ? 0 : R(-.14,.14)*w/nx), j = end ? 0 : Math.min(22, w/nx*.15);
@@ -1469,7 +1482,7 @@ function iceCleave(b, delay){
       const x = (a[0][0] + z[0][0] + z[2][0] + a[2][0])/4, y = h/2, side = (x - w/2)/(w/2);
       P.push({ v: v.map(p => [p[0]-x, p[1]-y]), x, y, vx: side*90 + R(-20,30), vy: R(-130,-50), ax: R(.5,1.8)*(i%2 ? 1 : -1), ay: R(-.6,.6), az: side*R(.3,1) + R(-.3,.3), dp: R(26,34) });
     }
-    for (let i = 0; i < 260; i++) mote.push({ x: R(0,w), y: R(0,h), vx: R(-90,130), vy: R(-170,70), z: R(.8,3.2) });
+    for (let i = 0; i < 130; i++) mote.push({ x: R(0,w), y: R(0,h), vx: R(-90,130), vy: R(-170,70), z: R(.8,3.2) });
     /* một khối băng 3D: xoay quanh 3 trục rồi chiếu phối cảnh, mặt nào xa vẽ trước */
     const block = (p, u, ox, oy) => {
       const g = cl(u/.2), ax = p.ax*u + .35*g*Math.sign(p.ax), ay = p.ay*u, az = p.az*u, D = p.dp*cl(.35 + u/.1);
@@ -1496,6 +1509,16 @@ function iceCleave(b, delay){
     };
     const path = v => { c.beginPath(); v.forEach((p,i) => c[i ? 'lineTo' : 'moveTo'](p[0], p[1])); c.closePath(); };
     const FREEZE = 1.8, BOOM = 3, END = 4.4, t0 = performance.now();
+    /* hoa tuyết + ụ tuyết mọc xong thì không đổi nữa: đúc thành một tấm ảnh, các khung sau chỉ việc dán */
+    const drawSeg = (g, t) => { g.lineCap = 'round'; g.strokeStyle = '#ffffff';
+      seg.forEach(s => { const k = cl((t - .2 - s[5])/.14); if (!k) return;
+        g.lineWidth = s[4]; g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(s[0] + (s[2] - s[0])*k, s[1] + (s[3] - s[1])*k); g.stroke(); }); };
+    const drawGem = (g, t) => gem.forEach((p, n) => { const k = sm(cl((t - p.born)/.6)); if (!k) return;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.an); puffs[n].forEach(([x, y, r]) => ball(g, x*k, y, r*(.4 + .6*k))); g.restore(); });
+    const segDone = .2 + seg.reduce((a, s) => Math.max(a, s[5]), 0) + .14, gemDone = gem.reduce((a, p) => Math.max(a, p.born), 0) + .6;
+    const layer = draw => { const k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height;
+      const q = k.getContext('2d'); q.setTransform(d,0,0,d,mx*d,top*d); draw(q); return k; };
+    let segC = null, gemC = null, lastPaint = -1, lastQ = -1;
     let boomed = false;
     if (window.sndIce) sndIce();
     const frame = now => {
@@ -1506,23 +1529,21 @@ function iceCleave(b, delay){
       if (t < BOOM){
         const q = cl((t - .2)/(FREEZE - .2));
         const m = sm(cl((t - FREEZE)/.7));   /* 0 → 1: tuyết trắng đông lại thành băng trong */
-        if (m < 1){ paint(q); c.globalAlpha = 1 - m; c.drawImage(tex, 0, 0); }
+        if (m < 1){ if (q !== lastQ && (t - lastPaint > .04 || q >= 1)){ paint(q); lastPaint = t; lastQ = q; } c.globalAlpha = 1 - m; c.drawImage(tex, 0, 0); }   /* lớp sương giá đổi chậm: ~25 lần/giây là đủ */
         if (m > 0){ c.globalAlpha = m; c.drawImage(ice, 0, 0); }
         c.globalAlpha = 1 - .85*m;   /* hoa tuyết mờ dần trong lòng băng */
-        c.lineCap = 'round'; c.shadowColor = '#3f8fd8'; c.shadowBlur = 6; c.strokeStyle = '#ffffff';
-        seg.forEach(s => { const k = cl((t - .2 - s[5])/.14); if (!k) return;
-          c.lineWidth = s[4]; c.beginPath(); c.moveTo(s[0], s[1]); c.lineTo(s[0] + (s[2] - s[0])*k, s[1] + (s[3] - s[1])*k); c.stroke(); });
-        c.shadowBlur = 0; c.globalAlpha = 1;
-        gem.forEach((p, n) => { const k = sm(cl((t - p.born)/.6)); if (!k) return;
-          c.save(); c.translate(p.x, p.y); c.rotate(p.an); puffs[n].forEach(([x, y, r]) => ball(x*k, y, r*(.4 + .6*k))); c.restore(); });
+        if (!segC && t > segDone) segC = layer(g => drawSeg(g, 99));
+        if (segC) c.drawImage(segC, -mx, -top, W, H); else drawSeg(c, t);
+        c.globalAlpha = 1;
+        if (!gemC && t > gemDone) gemC = layer(g => drawGem(g, 99));
+        if (gemC) c.drawImage(gemC, -mx, -top, W, H); else drawGem(c, t);
       } else {
         if (!boomed){ boomed = true; b.classList.add('gone'); }
         const u = t - BOOM, al = 1 - cl((u - .7)/(END - BOOM - .7));
         c.globalAlpha = al;
         P.forEach(p => block(p, u, p.x + p.vx*u, p.y + p.vy*u + 380*u*u));
         mote.forEach(p => { const x = p.x + p.vx*u, y = p.y + p.vy*u + 190*u*u;
-          c.globalAlpha = al*.2; c.fillStyle = '#9fd0f5'; c.beginPath(); c.arc(x, y, p.z, 0, 6.3); c.fill();
-          c.globalAlpha = al; c.fillStyle = '#eaf6ff'; c.beginPath(); c.arc(x, y, p.z*.7, 0, 6.3); c.fill(); });
+          c.globalAlpha = al; c.fillStyle = '#eaf6ff'; c.beginPath(); c.arc(x, y, p.z*.85, 0, 6.3); c.fill(); });
         c.globalAlpha = al;
         if (u < .35){ c.globalAlpha = 1 - u/.35; c.strokeStyle = '#eafaff'; c.lineWidth = 4; c.beginPath(); c.ellipse(w/2, h/2, w*.3 + w*u, h*.5 + 220*u, 0, 0, 6.3); c.stroke(); }
       }
@@ -3972,6 +3993,8 @@ const SAMPLE_BANK = { id: 'sample_congnghe', name: 'test công nghệ', builtin:
 const LQ_BANK = { id: 'sample_lienquan', name: 'test liên quân', builtin: true, ordered: true,   // câu xếp từ khó tới dễ
   data: [["Chiêu 1 của Elsu \"Ưng Trạm\" có tác dụng gì?","Đặt mắt soi sáng khu vực","Bắn tỉa tầm xa","Lùi ra sau đẩy bản thân","Tàng hình"],["Chiêu nào của Elsu dùng để ngắm bắn tỉa tầm xa?","Viễn Trình Kích","Giật Bắn","Ưng Trạm","Lôi Quang"],["Elsu dùng chiêu nào để vừa bắn mạnh vừa bật lùi thoát thân?","Giật Bắn","Viễn Trình Kích","Ưng Trạm","Tàn Ảnh Đao"],["Chiêu 1 của Murad tên là gì?","Tàn Ảnh Đao","Vô Ảnh Vực","Ảo Ảnh Trảm","Bồi Thẩm Đoàn"],["Murad tạo vùng làm chậm và né sát thương bằng chiêu nào?","Vô Ảnh Vực","Tàn Ảnh Đao","Ảo Ảnh Trảm","Lôi Động"],["Chiêu cuối của Murad tên là gì?","Ảo Ảnh Trảm","Vô Ảnh Vực","Gươm Hành Quyết","Lôi Điểu"],["Chiêu 1 \"Tàn Ảnh Đao\" của Murad cho lướt tối đa mấy lần?","3","2","4","5"],["Ở lần lướt thứ ba của \"Tàn Ảnh Đao\", Murad đi đâu?","Trở về vị trí cũ","Ra sau lưng địch","Về bệ đá","Đến trụ gần nhất"],["Chiêu 1 của Nakroth tên là gì?","Bồi Thẩm Đoàn","Nguồn Cơn Rắc Rối","Gươm Hành Quyết","Tàn Ảnh Đao"],["Chiêu nào giúp Nakroth lướt ngược hướng và cường hóa đòn đánh?","Nguồn Cơn Rắc Rối","Bồi Thẩm Đoàn","Gươm Hành Quyết","Vô Ảnh Vực"],["Chiêu cuối của Nakroth tên là gì?","Gươm Hành Quyết","Bồi Thẩm Đoàn","Ảo Ảnh Trảm","Giật Bắn"],["Chiêu 1 của Tulen bắn ra mấy tia sét?","3","2","4","5"],["Chiêu lướt gây sát thương của Tulen tên là gì?","Lôi Động","Lôi Quang","Lôi Điểu","Ưng Trạm"],["Chiêu cuối kết liễu của Tulen tên là gì?","Lôi Điểu","Lôi Quang","Lôi Động","Ảo Ảnh Trảm"],["Đội địch dồn nhiều sát thương phép, món phòng thủ nào đáng mua nhất?","Huân chương Troy","Giáp thống khổ","Thương Longinus","Đao truy hồn"],["Đội địch nhiều khống chế, loại giày nào hợp lý nhất?","Giày Kiên Cường","Giày tăng tốc đánh","Giày phép thuật","Giày giảm hồi chiêu"],["Xạ thủ địch đánh thường quá đau, đỡ đòn nên chọn món nào?","Giáp thống khổ","Huân chương Troy","Sách truy hồn","Thương Longinus"],["Đấu sĩ vật lý gặp đối thủ hồi máu mạnh, món nên ưu tiên là gì?","Đao truy hồn","Sách truy hồn","Huân chương Troy","Giày Kiên Cường"],["Pháp sư gặp đội có trợ thủ hồi máu nhiều, món nên ưu tiên là gì?","Sách truy hồn","Đao truy hồn","Thương Longinus","Giáp thống khổ"],["Đội có hai đỡ đòn địch giáp dày, đấu sĩ mua món nào giúp cả đội?","Thương Longinus","Huân chương Troy","Giày Kiên Cường","Sách truy hồn"],["Địch đẩy lẻ liên tục, đội mình đang đông người hơn ở phía đối diện. Nên làm gì?","Ép mục tiêu lớn hoặc trụ ở phía đông người","Cả 5 cùng đuổi người đẩy lẻ","Về bệ đá chờ","Mỗi người đi một đường"],["Vừa hạ 3 tướng địch ở giữa trận, ưu tiên hợp lý nhất là gì?","Lấy mục tiêu lớn hoặc đẩy trụ","Đuổi vào bệ đá địch","Farm bụi nhỏ rồi đứng chờ","Tất cả cùng biến về"],["Đội đang thua vàng nhiều, lựa chọn an toàn nhất là gì?","Dọn lính dưới trụ, chờ địch sơ hở","Mở giao tranh giữa rừng địch","Solo Caesar","Đẩy lẻ không tầm nhìn"],["Trước khi ăn Tà thần Caesar, việc quan trọng nhất là gì?","Kiểm soát tầm nhìn và vị trí địch","Bán giày","Cho lính chết hết","Để trợ thủ đi đẩy lẻ"],["Xạ thủ nên đứng đâu trong giao tranh tổng?","Phía sau, đánh mục tiêu an toàn gần nhất","Đi đầu chịu đòn","Lao vào đánh pháp sư địch trước","Đứng ngoài tầm đánh suốt trận"],["Sát thủ nên vào giao tranh lúc nào?","Sau khi địch đã dùng khống chế chính","Đầu tiên để mở giao tranh","Khi đồng đội đã rút hết","Khi đang gần hết máu"],["Đội thiếu khả năng mở giao tranh nên chọn thêm tướng kiểu nào?","Đỡ đòn hoặc trợ thủ có khống chế cứng","Xạ thủ thứ hai","Sát thủ cấu rỉa","Pháp sư cấu rỉa"],["Đội đã toàn sát thương vật lý, lượt chọn cuối nên bổ sung gì?","Nguồn sát thương phép","Thêm xạ thủ vật lý","Thêm sát thủ vật lý","Thêm đấu sĩ vật lý"],["Muốn chiến thuật đẩy lẻ, tướng nào hợp nhất?","Florentino","Krixi","Alice","Thane"],["Tướng nào trong số này là xạ thủ cấu rỉa tầm xa nhất?","Elsu","Valhein","Capheny","Violet"],["Tướng nào trong số này thiên về lăn né để giữ vị trí khi bắn?","Violet","Elsu","Valhein","Krixi"],["Tướng nào trong số này có đường sở trường là đi rừng?","Nakroth","Elsu","Thane","Alice"],["Đi rừng muốn gank sớm thường chờ mốc nào?","Lên cấp 4 có chiêu cuối","Lên cấp 15","Đủ 6 món đồ","Sau khi mất nhà lính"],["Phép Trừng trị nên giữ lại khi nào?","Sắp tranh mục tiêu lớn","Khi đang đứng ở bệ đá","Khi vừa mua giày","Khi địch đã bị hạ hết"],["Bị áp chế hay khống chế liên tục là điểm yếu lớn nhất của kiểu tướng nào?","Sát thủ máu giấy","Đỡ đòn kháng hiệu ứng cao","Trụ phòng thủ","Lính xe"],["Đội địch snowball mạnh đầu trận, đội mình mạnh cuối trận. Nên chơi thế nào?","Kéo dài trận, tránh giao tranh vô ích","Liên tục xâm lăng rừng địch","Đánh Caesar dù thiếu người","Đẩy cao không cần tầm nhìn"],["Sau khi phá trụ đường giữa địch, lợi thế lớn nhất là gì?","Mở rộng kiểm soát bản đồ và rừng địch","Được hồi sinh ngay","Địch mất phép bổ trợ","Trang bị tự nâng cấp"],["Trong Liên Quân, tướng nào nổi tiếng với chiêu kéo đối phương về phía mình?","Grakk","Toro","Arum","Mina"],["Tướng nào là chàng cao bồi phóng phi tiêu, thường được tặng cho người mới?","Valhein","Elsu","Hayate","Laville"],["Xạ thủ nào nổi tiếng với tầm bắn tỉa rất xa?","Elsu","Violet","Lindis","Valhein"],["Tướng nào là cô nàng hồ ly pháp sư?","Liliana","Krixi","Veera","Lauriel"],["Tướng nào chiến đấu theo phong cách võ sĩ quyền anh đấm từ xa?","Raz","Maloch","Zill","Omen"],["Tướng nào có hình tượng thiếu nữ tai thỏ cầm thương ném xa?","Slimz","TeeMee","Alice","Rouie"],["Tướng nào là nữ cung thủ tộc Elf?","Tel'Annas","Capheny","Natalya","Preyta"],["Tướng nào có khả năng tạo cổng dịch chuyển cho đồng đội?","Rouie","Peura","Gildur","Thane"],["Tướng nào triệu hồi và cưỡi rồng xương chiến đấu?","Preyta","Aleister","Ilumia","Azzen'Ka"],["Tướng pháp sư nào có chiêu cuối tác động tới tướng địch trên toàn bản đồ?","Ilumia","Krixi","Raz","Zill"],["Tướng nào nổi tiếng với chiêu cuối giam giữ một mục tiêu tại chỗ?","Aleister","Tulen","Natalya","Kahlii"],["Trợ thủ nào là cô bé phù thủy có khả năng tăng tốc và khống chế diện rộng?","Alice","Zill","Maloch","Omen"],["Tướng nào có chiêu khiêu khích ép địch đánh mình và phản sát thương?","Mina","Cresht","Gildur","Lumburr"],["Tướng nào là vị vua hiệp sĩ cầm đại kiếm, dễ chơi cho người mới?","Arthur","Murad","Tulen","Elsu"],["Đấu sĩ nào dùng kiếm thanh mảnh, nổi tiếng với những cú lướt hoa mỹ?","Florentino","Arthur","Lữ Bố","Kil'Groth"],["Sát thủ nào dùng chiêu cuối chém liên hoàn nhiều nhát khiến bản thân khó bị chọn?","Murad","Zill","Quillen","Airi"],["Sát thủ nào chuyên tàng hình áp sát và đâm lén từ sau lưng?","Quillen","Nakroth","Zephys","Triệu Vân"],["Tướng xạ thủ nào dùng lộn nhào để né và cường hóa phát bắn?","Violet","Yorn","Fennik","Moren"],["Tướng nào là pháp sư sử dụng sấm sét, dịch chuyển liên tục?","Tulen","Lorion","Dirak","Ignis"],["Tướng nào là nữ tiên nhỏ có cánh, dùng phép thuật thiên nhiên?","Krixi","Liliana","Ishar","Yue"],["Tướng nào là siêu anh hùng DC có đôi mắt phóng tia nhiệt?","Superman","Batman","Flash","Joker"],["Tướng DC nào là hoàng tử tội phạm có nụ cười điên loạn?","Joker","Batman","Superman","Flash"],["Sát thủ DC nào dùng phi tiêu hình dơi?","Batman","Nakroth","Paine","Keera"],["Nữ chiến binh DC trong Liên Quân là ai?","Wonder Woman","Allain","Yena","Amily"],["Tướng DC nào nổi bật với tốc độ siêu nhanh?","The Flash","Superman","Joker","Zephys"],["Tướng nào mang tên một danh tướng Tam Quốc dùng phương thiên họa kích?","Lữ Bố","Triệu Vân","Zephys","Maloch"],["Mỹ nhân Tam Quốc nào là pháp sư trong Liên Quân?","Điêu Thuyền","Tiểu Kiều","Đại Kiều","Tôn Thượng Hương"],["Tướng nào mang tên danh tướng Thường Sơn?","Triệu Vân","Lữ Bố","Quan Vũ","Mã Siêu"],["Phép bổ trợ nào gần như bắt buộc với người đi rừng?","Trừng trị","Cấp cứu","Thanh tẩy","Tốc hành"],["Phép bổ trợ nào giúp dịch chuyển tức thời một đoạn ngắn?","Tốc biến","Tốc hành","Bộc phá","Cấp cứu"],["Phép bổ trợ nào giúp giải khống chế?","Thanh tẩy","Trừng trị","Bộc phá","Cấp cứu"],["Phép bổ trợ nào dùng để hồi máu?","Cấp cứu","Bộc phá","Trừng trị","Tốc biến"],["Phép bổ trợ nào làm tăng tốc độ di chuyển?","Tốc hành","Thanh tẩy","Trừng trị","Cấp cứu"],["Quái lớn nào khi bị hạ giúp đội có lính quái hỗ trợ đẩy đường?","Tà thần Caesar","Bùa xanh","Bùa đỏ","Sói rừng"],["Bùa nào giúp hồi năng lượng và giảm hồi chiêu?","Bùa xanh","Bùa đỏ","Rồng","Caesar"],["Bùa nào làm đòn đánh thiêu đốt và làm chậm?","Bùa đỏ","Bùa xanh","Caesar","Lính xe"],["Mục tiêu nào đem lại lợi ích cho cả đội khi hạ, ngoài Caesar?","Rồng","Lính thường","Sói rừng","Chim rừng"],["Tướng cần làm gì để nhận lượng vàng lớn từ lính?","Kết liễu lính","Đứng ở bệ đá","Đi qua sông","Đứng trong bụi"],["Đứng trong bụi cỏ có tác dụng chính gì?","Ẩn thân khỏi tầm nhìn địch","Hồi máu nhanh","Tăng vàng","Tăng cấp"],["Vị trí nào thường đi cùng xạ thủ đầu trận?","Trợ thủ","Đi rừng","Đường giữa","Đường Tà thần"],["Vị trí nào di chuyển farm quái và đi hỗ trợ các đường?","Đi rừng","Xạ thủ","Đỡ đòn","Pháp sư"],["Đường giữa thường dành cho vị trí nào?","Pháp sư","Trợ thủ","Đi rừng","Đỡ đòn"],["Đường nào ngắn nhất trên bản đồ?","Đường giữa","Đường Rồng","Đường Tà thần","Rừng"],["Thuật ngữ \"gank\" nghĩa là gì?","Di chuyển sang đường khác để tập kích","Mua trang bị","Về bệ đá","Đẩy trụ một mình"],["Thuật ngữ \"KS\" nghĩa là gì?","Cướp mạng hạ gục","Giữ trụ","Hồi máu","Cắm mắt"],["Trang bị nào giúp vật lý khắc chế tướng địch hồi máu nhiều?","Đao truy hồn","Thương Longinus","Giáp thống khổ","Giày"],["Pháp sư muốn giảm khả năng hồi máu của địch nên mua gì?","Sách truy hồn","Đao truy hồn","Giáp thống khổ","Thương Longinus"],["Trang bị nào phản lại một phần sát thương đã chịu lên kẻ tấn công?","Giáp thống khổ","Sách truy hồn","Thương Longinus","Đao truy hồn"],["Thương Longinus hỗ trợ đội phá tướng đỡ đòn bằng cách nào?","Làm giảm giáp mục tiêu","Hồi máu cho đồng đội","Làm choáng diện rộng","Tăng vàng nhận được"],["Hiệu ứng \"giảm hồi máu\" có tác dụng gì?","Giảm lượng máu mục tiêu hồi được","Trừ thẳng máu tối đa","Làm mục tiêu đứng yên","Cấm dùng chiêu"],["\"Xuyên giáp\" giúp gì?","Bỏ qua một phần giáp của mục tiêu","Tăng giáp bản thân","Giải khống chế","Tăng tầm nhìn"],["\"Giảm hồi chiêu\" trên trang bị có tác dụng gì?","Dùng lại kỹ năng sớm hơn","Hồi sinh nhanh hơn","Tăng máu tối đa","Giảm giá trang bị"],["\"Tỉ lệ chí mạng\" tác động chủ yếu đến điều gì?","Cơ hội đánh gây sát thương tăng thêm","Tốc độ di chuyển","Thời gian hồi sinh","Lượng năng lượng tối đa"],["\"Tốc đánh\" quyết định điều gì?","Số đòn đánh thường trong một khoảng thời gian","Tầm nhìn trong bụi","Sức chịu đòn","Thời gian biến về"],["Khi bị \"câm lặng\", tướng không thể làm gì?","Dùng kỹ năng","Di chuyển","Đánh thường","Nhìn bản đồ"],["Khi bị \"trói\" (giữ chân), tướng bị hạn chế chính điều gì?","Di chuyển","Nhìn thấy đồng đội","Nhận vàng","Mua trang bị"],["Khi bị \"hất tung\", tướng ở trạng thái nào?","Tạm thời không thể hành động","Được tăng tốc","Được miễn sát thương","Được hồi chiêu"],["Hiệu ứng \"khiêu khích\" buộc mục tiêu làm gì?","Tấn công người khiêu khích","Chạy về bệ đá","Bán trang bị","Đứng ngoài giao tranh"],["Hiệu ứng \"đẩy lùi\" làm gì với mục tiêu?","Đẩy mục tiêu ra xa","Kéo mục tiêu lại gần","Làm mục tiêu tàng hình","Tăng giáp mục tiêu"],["Hiệu ứng \"kéo\" làm gì với mục tiêu?","Lôi mục tiêu về một vị trí","Đưa mục tiêu về bệ đá","Hồi máu mục tiêu","Khóa cửa hàng"],["\"Kháng hiệu ứng\" giúp gì?","Rút ngắn thời gian bị khống chế","Tăng sát thương chuẩn","Tăng vàng từ lính","Giảm giá giày"],["Trạng thái \"miễn khống chế\" nghĩa là gì?","Không bị hiệu ứng khống chế tác động","Không mất máu","Không thể bị nhìn thấy","Không tốn năng lượng"],["Muốn đối phó đội địch nhiều khống chế, lựa chọn hợp lý là gì?","Thanh tẩy và tăng kháng hiệu ứng","Chỉ mua tốc đánh","Đi một mình vào giữa đội địch","Không mua giày"]].map(r => ({ q: r[0], o: r.slice(1), a: 0, fx: false })) };
 const HID_KEY = 'ontn_hidden_builtin';
+const UNDO_KEY = 'ontn_undo_del';
+const getUndo = () => { try { const u = JSON.parse(localStorage.getItem(UNDO_KEY)); if (u && u.k === 'none') return null; if (u && (u.k === 'c' ? u.bank && u.bank.id : u.id)) return u; } catch (e) {} const h = hidden(); return h.length ? { k: 'b', id: h[h.length - 1] } : null; };
 const hidden = () => { try { return JSON.parse(localStorage.getItem(HID_KEY)) || []; } catch (e) { return []; } };
 const allBanks = () => [...loadBanks(), ...[SAMPLE_BANK, LQ_BANK].filter(b => !hidden().includes(b.id))];
 function sigOf(data){ let h = 0; const t = data.map(d => d.q).join('|'); for (let k = 0; k < t.length; k++) h = (h * 31 + t.charCodeAt(k)) >>> 0; return h.toString(36); }
@@ -3999,6 +4022,47 @@ function applyBank(b){
   try { localStorage.setItem(ACTIVE_KEY, b.id); } catch (e) {}
   buildCounts(); cardInfo();
 }
+/* giữ 3 giây vào một ô đề: hiện nút Copy, bấm để chép cả đề ra clipboard (định dạng nhập lại được: Câu N / A. B. C. D. / Đáp án) */
+function bankText(b){
+  return b.name + '\n\n' + b.data.map((d, i) => 'Câu ' + (i + 1) + '. ' + d.q + (d.img && d.img.length ? ' [có ảnh minh hoạ: không copy được]' : '') + '\n' +
+    d.o.map((o, k) => String.fromCharCode(65 + k) + '. ' + o).join('\n') + '\nĐáp án: ' + String.fromCharCode(65 + d.a)).join('\n\n') + '\n';
+}
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+}
+let holdUp = null;   /* một bộ nghe duy nhất cho cả trang, không nhân lên mỗi lần dựng lại danh sách */
+addEventListener('pointerup', () => { if (holdUp) holdUp(); });
+function holdCopy(card, b){
+  let tm = null, sx = 0, sy = 0, bar = null, swallowUntil = 0, onUp = null;
+  card.style.position = 'relative'; card.style.webkitTouchCallout = 'none'; card.style.userSelect = 'none'; card.style.webkitUserSelect = 'none';
+  const stop = () => { clearTimeout(tm); tm = null; if (bar){ bar.remove(); bar = null; } };
+  const show = () => {
+    tm = null; if (bar){ bar.remove(); bar = null; }
+    if (navigator.vibrate) navigator.vibrate(30);
+    swallowUntil = Infinity;   /* cú nhả chuột / nhả tay ngay sau khi giữ không được tính là bấm */
+    const ov = document.createElement('div'); ov.className = 'copyov';
+    const go = document.createElement('button'); go.type = 'button'; go.textContent = '📋 Copy đề (' + b.data.length + ' câu)';
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'alt'; no.textContent = 'Đóng';
+    const close = () => { clearTimeout(auto); ov.remove(); };
+    const auto = setTimeout(close, 10000);
+    go.onclick = async e => { e.stopPropagation(); const ok = await copyText(bankText(b)); go.textContent = ok ? 'Đã copy ✓' : 'Không copy được'; clearTimeout(auto); setTimeout(close, 1200); };
+    no.onclick = e => { e.stopPropagation(); close(); };
+    ov.append(go, no); card.appendChild(ov);
+  };
+  card.addEventListener('pointerdown', e => {
+    if (e.button > 0 || card.querySelector('.copyov')) return;
+    sx = e.clientX; sy = e.clientY; stop(); swallowUntil = 0; holdUp = onUp;
+    bar = document.createElement('i'); bar.className = 'holdbar'; card.appendChild(bar);
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (bar) bar.style.width = '100%'; }));
+    tm = setTimeout(show, 3000);
+  });
+  card.addEventListener('pointermove', e => { if (tm && Math.hypot(e.clientX - sx, e.clientY - sy) > 14) stop(); });
+  ['pointercancel', 'pointerleave'].forEach(t => card.addEventListener(t, stop));
+  onUp = () => { stop(); if (swallowUntil === Infinity) swallowUntil = Date.now() + 350; };   /* nhả chuột ngoài ô vẫn được */
+  card.addEventListener('contextmenu', e => { if (tm) e.preventDefault(); });
+  card.addEventListener('click', e => { if (Date.now() < swallowUntil){ e.preventDefault(); e.stopPropagation(); } }, true);
+}
 function buildBanks(){
   const box = $('bklist'); box.innerHTML = '';
   if (typeof libFill === 'function') libFill();
@@ -4019,8 +4083,11 @@ function buildBanks(){
       const del = mkBtn('Xoá', 'del', () => {
         if (!arm){ del.textContent = 'Bấm lần nữa để xoá'; arm = setTimeout(() => { arm = null; del.textContent = 'Xoá'; }, 3500); return; }
         clearTimeout(arm);
+        const rk = 'datcube_records3_id_' + b.id, sk = 'datcube_stars_' + b.id + '_' + sigOf(b.data);
+        /* web chỉ nhớ MỘT đề xoá gần nhất: đề mới xoá sẽ thay đề cũ */
+        try { localStorage.setItem(UNDO_KEY, JSON.stringify({ k: 'c', bank: b, rk: rk, rec: localStorage.getItem(rk), sk: sk, stars: localStorage.getItem(sk) })); } catch (e) { try { localStorage.removeItem(UNDO_KEY); } catch (e2) {} }
         saveBanks(loadBanks().filter(x => x.id !== b.id));
-        try { localStorage.removeItem('datcube_records3_id_' + b.id); localStorage.removeItem('datcube_stars_' + b.id + '_' + sigOf(b.data)); } catch (e) {}
+        try { localStorage.removeItem(rk); localStorage.removeItem(sk); } catch (e) {}
         if (BANK && BANK.id === b.id){ const rest = allBanks(); applyBank(rest.length ? rest[0] : null); }
         buildBanks();
       });
@@ -4030,15 +4097,25 @@ function buildBanks(){
       const del = mkBtn('Xoá', 'del', () => {
         if (!arm){ del.textContent = 'Bấm lần nữa để xoá'; arm = setTimeout(() => { arm = null; del.textContent = 'Xoá'; }, 3500); return; }
         clearTimeout(arm);
-        try { localStorage.setItem(HID_KEY, JSON.stringify([...hidden(), b.id])); } catch (e) {}
+        try { localStorage.setItem(UNDO_KEY, JSON.stringify({ k: 'b', id: b.id })); localStorage.setItem(HID_KEY, JSON.stringify([...hidden().filter(x => x !== b.id), b.id])); } catch (e) {}
+        try { imgGC(loadBanks()); } catch (e) {}
         if (BANK && BANK.id === b.id) applyBank(allBanks()[0] || null);
         buildBanks();
       });
     }
     card.append(h, sm, row); box.appendChild(card);
+    holdCopy(card, b);
   });
-  if (hidden().length){ const x = document.createElement('button'); x.type = 'button'; x.className = 'back'; x.textContent = 'Khôi phục đề test đã xoá';
-    x.onclick = () => { try { localStorage.removeItem(HID_KEY); } catch (e) {} if (!BANK) applyBank(allBanks()[0]); buildBanks(); }; box.appendChild(x); }
+  if (all.length){ const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Mẹo: giữ vào một bộ đề 3 giây để copy cả đề ra.'; box.appendChild(p); }
+  /* chỉ nhớ 1 đề xoá gần nhất */
+  { const u = getUndo(); if (u){ const nm = u.k === 'c' ? u.bank.name : ([SAMPLE_BANK, LQ_BANK].find(q => q.id === u.id) || {}).name;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'back'; x.textContent = 'Khôi phục đề vừa xoá' + (nm ? ': ' + nm : '');
+    x.onclick = () => { try {
+        if (u.k === 'c'){ if (!loadBanks().some(q => q.id === u.bank.id)) saveBanks([...loadBanks(), u.bank]);
+          if (u.rec != null) localStorage.setItem(u.rk, u.rec); if (u.stars != null) localStorage.setItem(u.sk, u.stars); }
+        else { const h = hidden().filter(q => q !== u.id); if (h.length) localStorage.setItem(HID_KEY, JSON.stringify(h)); else localStorage.removeItem(HID_KEY); }
+        localStorage.setItem(UNDO_KEY, '{"k":"none"}');
+      } catch (e) {} if (!BANK) applyBank(allBanks()[0]); buildBanks(); }; box.appendChild(x); } }
 }
 
 /* ===== MÀN NHẬP / SỬA BỘ ĐỀ ===== */
@@ -4396,7 +4473,7 @@ buildModes();
 const FB = { apiKey: '', projectId: '' };
 const LB_KEY = 'ontn_lib_user';
 let lbUser = null; try { lbUser = JSON.parse(localStorage.getItem(LB_KEY)); } catch (e) {}
-const lbSay = t => { $('lbMsg').textContent = t; };
+const lbSay = t => { $('lbMsg').textContent = t; if (t) $('libBox').open = true; };   /* thu gọn mặc định; có thông báo thì tự mở ra để thấy */
 const lbNorm = v => v.trim().toLowerCase();
 const lbOk = v => /^[a-z0-9_-]{3,20}$/.test(v);
 const lbDoc = id => 'https://firestore.googleapis.com/v1/projects/' + FB.projectId + '/databases/(default)/documents/decks/' + id + '?key=' + FB.apiKey;
@@ -4430,7 +4507,7 @@ function libFill(pick){
   loadBanks().forEach(b => sel.add(new Option(b.name, b.id)));
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
 }
-function libUpForm(b){ libFill(b.id); $('lbNew').scrollIntoView({ block: 'center' }); $('lbNew').focus({ preventScroll: true }); }
+function libUpForm(b){ $('libBox').open = true; libFill(b.id); $('lbNew').scrollIntoView({ block: 'center' }); $('lbNew').focus({ preventScroll: true }); }
 $('lbUp').onclick = async () => {
   if (!lbReady()) return;
   if (!lbUser){ lbSay('Hãy đăng nhập ở ⚙️ → Tài khoản trước khi đăng.'); return; }
@@ -4705,13 +4782,13 @@ lbShow();
     load(t, play);
   };
   au.onended = () => advance(true);
-  /* ⌨️ phím Space: đổi nhạc nhanh (giữ nguyên đang phát hay đang dừng), theo đúng luật nút lặp lại */
+  /* ⌨️ phím Space: 1 lần tạm dừng / phát tiếp; 2 lần đổi nhạc (giữ nguyên đang phát hay đang dừng), theo đúng luật nút lặp lại */
   const spaceOk = e => e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.altKey && cur >= 0
     && !(e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable));
-  /* bấm 1 lần = đổi bài, bấm 2 lần liền (trong 0,3 giây) = tạm dừng / phát tiếp */
+  /* Space: bấm 1 lần = tạm dừng / phát tiếp, bấm 2 lần liền (trong 0,3 giây) = đổi bài */
   const DBL_MS = 300;
   const dbl = (once, twice) => { let t = 0; return () => { if (t){ clearTimeout(t); t = 0; twice(); } else t = setTimeout(() => { t = 0; once(); }, DBL_MS); }; };
-  const spaceHit = dbl(() => advance(!au.paused), () => toggle());
+  const spaceHit = dbl(() => toggle(), () => advance(!au.paused));
   addEventListener('keydown', e => { if (!spaceOk(e)) return; e.preventDefault(); if (!e.repeat) spaceHit(); });
   /* nút nhạc nổi trên điện thoại: chạm 1 lần = tạm dừng / phát tiếp, chạm 2 lần liền = đổi bài */
   mini.style.touchAction = 'manipulation';
@@ -5700,14 +5777,14 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
     if (!blob){
       if (el) el.remove();
       const pl = pin.querySelector(':scope > .bgL'); if (pl) pl.remove();
-      $('bgPrev').hidden = true; document.body.classList.remove('hasbg'); clr.hidden = true; return;
+      $('bgPrev').hidden = true; document.body.classList.remove('hasbg'); clr.hidden = true; if (glassMode === 'nobg') setGlass(getGlass(), true); return;
     }
     if (!el){ el = document.createElement('div'); el.id = 'appBg'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
     url = URL.createObjectURL(blob);
     const isVid = !!(blob.type && blob.type.indexOf('video/') === 0);
     media(el, isVid); media(pin, isVid);
     $('bgPrev').hidden = false;
-    document.body.classList.add('hasbg'); clr.hidden = false; setBlur(getBlur()); setFit(getFit()); setRot(getRot()); fitPrev();
+    document.body.classList.add('hasbg'); if (glassMode === 'nobg') setGlass(getGlass(), true); clr.hidden = false; setBlur(getBlur()); setFit(getFit()); setRot(getRot()); fitPrev();
     if (!isVid){
       const im = new Image(), mine = url;
       im.onload = () => { if (url === mine){ nat = { w: im.naturalWidth, h: im.naturalHeight }; renderAll(); } };
@@ -5735,9 +5812,22 @@ html.shieldwarp .wrap > *{filter:url(#shieldWarp)}`;
   };
   if ($('bgFit')) $('bgFit').onclick = () => { const m = getFit() === 'contain' ? 'cover' : 'contain'; try { localStorage.setItem('ontn_bgfit', m); } catch (e) {} setFit(m); };
   const GLASS_ON = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.6"/><rect x="5" y="5.5" width="6" height="5" rx="1"/></svg>';
-  const setGlass = on => { document.body.classList.toggle('noglass', !on); const b = $('bgGlass'); if (b){ b.innerHTML = GLASS_ON + 'Mờ khung trong: ' + (on ? 'Bật' : 'Tắt'); b.setAttribute('aria-pressed', on ? 'true' : 'false'); } };
+  /* 3 trạng thái: 'on' (mờ khung) → 'off' (khung đặc) → 'nobg' (tạm ẩn hình nền, không lưu; tải lại trang là trở về như cũ) */
+  let glassMode = 'on';
+  /* tắt nền tạm: gỡ hẳn ảnh / video khỏi trang để nhả RAM (bản gốc vẫn nằm trong bộ nhớ trình duyệt), bật lại thì nạp lại */
+  const freeBg = () => { const el = $('appBg'), pin = $('bgPrevIn');
+    [el, pin].forEach(h => { if (!h) return; const v = h.querySelector('video'); if (v){ v.pause(); v.removeAttribute('src'); v.load(); } });
+    if (el) el.remove(); if (pin){ const pl = pin.querySelector(':scope > .bgL'); if (pl) pl.remove(); }
+    if (url){ URL.revokeObjectURL(url); url = null; } nat = null; };
+  const setGlass = (m, keep) => { if (m === true) m = 'on'; if (m === false) m = 'off'; const was = glassMode; glassMode = m;
+    if (!keep){ if (m === 'nobg' && was !== 'nobg') freeBg(); else if (m !== 'nobg' && was === 'nobg') load().then(b => { if (b && glassMode !== 'nobg') apply(b); }); }
+    document.body.classList.toggle('noglass', m !== 'on'); document.body.classList.toggle('nobgtmp', m === 'nobg');
+    const b = $('bgGlass'); if (b){ b.innerHTML = GLASS_ON + 'Mờ khung trong: ' + (m === 'on' ? 'Bật' : m === 'off' ? 'Tắt' : 'Tắt nền tạm'); b.setAttribute('aria-pressed', m === 'on' ? 'true' : 'false'); } };
   const getGlass = () => { try { return localStorage.getItem('ontn_bgglass') !== '0'; } catch (e) { return true; } };
-  if ($('bgGlass')) $('bgGlass').onclick = () => { const on = document.body.classList.contains('noglass'); try { localStorage.setItem('ontn_bgglass', on ? '1' : '0'); } catch (e) {} setGlass(on); };
+  if ($('bgGlass')) $('bgGlass').onclick = () => {
+    const hasBg = document.body.classList.contains('hasbg'), next = glassMode === 'on' ? 'off' : glassMode === 'off' ? (hasBg ? 'nobg' : 'on') : 'on';
+    if (next !== 'nobg'){ try { localStorage.setItem('ontn_bgglass', next === 'on' ? '1' : '0'); } catch (e) {} }
+    setGlass(next); };
   setGlass(getGlass()); setFit(getFit());
   const panel = $('bgPanel'), blur = $('bgBlur');
   const setBlur = v => { blur.value = v; blur.style.setProperty('--v', (v / 30 * 100) + '%'); $('bgBlurV').textContent = v; const el = $('appBg'); if (el){ el.style.filter = v > 0 ? 'blur(' + v + 'px)' : ''; el.style.inset = (-2 * v) + 'px'; } blurPrev(v); renderAll(); };
