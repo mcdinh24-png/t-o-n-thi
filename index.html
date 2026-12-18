@@ -4066,7 +4066,7 @@ function buildBanks(){
     const mkBtn = (txt, cls, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = txt; if (cls) x.className = cls; x.onclick = fn; row.appendChild(x); return x; };
     if (!BANK || b.id !== BANK.id) mkBtn('Dùng bộ đề này', '', () => { applyBank(b); show('start'); });
     if (!b.builtin) {
-      mkBtn('Sửa', 'alt', () => openEditor(b));
+      if (!/^lib_/.test(b.id)) mkBtn('Sửa', 'alt', () => openEditor(b));   /* đề lấy từ thư viện (id lib_...): không cho sửa */
       mkBtn('☁️ Đăng lên thư viện', 'alt', () => libUpForm(b));
       let arm = null;
       const del = mkBtn('Xoá', 'del', () => {
@@ -4111,6 +4111,7 @@ function buildBanks(){
 let edQs = [], edId = null, edUid = 0;
 const blankQ = () => ({ k: ++edUid, q: '', o: ['', '', '', ''], a: -1, fx: false, warn: [], img: [] });
 function openEditor(bank){
+if (bank && /^lib_/.test(bank.id)) return;   /* chặn luôn từ phía hàm, phòng lối vào khác */
   edId = bank ? bank.id : null;
   $('edTitle').textContent = bank ? 'Sửa bộ đề' : 'Thêm bộ đề mới';
   $('edName').value = bank ? bank.name : '';
@@ -4458,6 +4459,10 @@ buildModes();
 </script>
 <script>
 /* ===== THƯ VIỆN ĐỀ ONLINE (Firebase) ===== */
+/* ⚠️ ĐỪNG XOÁ HOẶC LÀM TRỐNG DÒNG `const FB` Ở DƯỚI: đây là chìa khoá nối web với Firebase (đăng nhập + thư viện đề online).
+   Mất dòng này thì chỉ phần online ngừng chạy (báo "Thư viện chưa bật"), dữ liệu trên Firebase vẫn còn nguyên.
+   Đây là cấu hình công khai, không phải mật khẩu. Lấy lại: Firebase → Project settings → Your apps.
+   Project: On-tap (on-tap-337d2). Luật Firestore đặt ở Firebase → Firestore → Rules. */
 // Dán 2 giá trị lấy từ firebaseConfig của project vào đây:
 const FB = { apiKey: 'AIzaSyBOkxFUbxdsK5YOPhSkLxt-kaZ54drIkXs', projectId: 'on-tap-337d2' };
 const LB_KEY = 'ontn_lib_user';
